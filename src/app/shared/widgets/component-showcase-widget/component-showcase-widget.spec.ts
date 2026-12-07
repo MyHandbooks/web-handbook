@@ -35,16 +35,16 @@ describe('ComponentShowcaseWidget', () => {
     fixture.detectChanges();
   });
 
-  it('defaults to TS code tab and switches to HTML, CSS, and preview tabs', () => {
+  it('defaults to TS tab and switches cleanly to HTML and CSS tabs', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.showcase-pre')).toBeTruthy();
     expect(el.querySelector('.showcase-filename')?.textContent).toContain('demo.ts');
 
     const tabs = Array.from(el.querySelectorAll('.showcase-tab')) as HTMLButtonElement[];
-    const previewTab = tabs.find((b) => b.textContent?.trim() === 'Превью');
-    previewTab?.click();
+    const htmlTab = tabs.find((b) => b.textContent?.trim() === 'HTML');
+    htmlTab?.click();
     fixture.detectChanges();
 
-    expect(el.querySelector('.showcase-iframe')).toBeTruthy();
+    expect(el.querySelector('.showcase-filename')?.textContent).toContain('demo.html');
   });
 });

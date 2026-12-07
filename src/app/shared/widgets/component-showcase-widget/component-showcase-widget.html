@@ -1,6 +1,6 @@
 <div class="showcase-card">
   <div class="showcase-header">
-    <div class="showcase-tabs" role="tablist" aria-label="Вкладки компонента">
+    <div class="showcase-tabs" role="tablist" aria-label="Файлы компонента">
       @for (file of data().files; track file.tabLabel) {
         <button
           type="button"
@@ -11,18 +11,6 @@
           (click)="selectTab(file.tabLabel)"
         >
           {{ file.tabLabel }}
-        </button>
-      }
-      @if (hasPreview()) {
-        <button
-          type="button"
-          role="tab"
-          class="showcase-tab"
-          [class.active]="effectiveTab() === 'preview'"
-          [attr.aria-selected]="effectiveTab() === 'preview'"
-          (click)="selectTab('preview')"
-        >
-          Превью
         </button>
       }
     </div>
@@ -39,25 +27,10 @@
           {{ copied() ? 'Скопировано' : 'Копировать' }}
         </button>
       </div>
-    } @else {
-      <div class="showcase-meta">
-        <span class="showcase-filename">Эмулятор результата</span>
-      </div>
     }
   </div>
 
-  @if (effectiveTab() === 'preview') {
-    <div class="showcase-preview-body">
-      <app-browser-mockup url="localhost:4200/component-preview">
-        <iframe
-          class="showcase-iframe"
-          sandbox=""
-          [srcdoc]="previewSrcdoc()"
-          title="Предпросмотр компонента"
-        ></iframe>
-      </app-browser-mockup>
-    </div>
-  } @else if (activeFile(); as file) {
+  @if (activeFile(); as file) {
     <pre class="showcase-pre language-{{ file.lang }}"><code [innerHTML]="highlightedCode()"></code></pre>
   }
 </div>
