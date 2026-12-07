@@ -1,0 +1,72 @@
+@use './variables' as *;
+
+// Глобальная типографика
+
+body {
+  font-family: $font-main;
+  font-size: 16px;
+  color: $color-gray-700;
+  background-color: $color-white;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: $color-gray-900;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 1rem;
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+h4 { font-size: 1.1rem; }
+
+p {
+  margin-bottom: 1.25rem;
+  line-height: 1.6;
+}
+
+strong, b {
+  font-weight: 600;
+  color: $color-gray-900;
+}
+
+// Инлайновый код в тексте (исключаем code внутри pre)
+code:not(pre code) {
+  font-family: $font-code;
+  font-size: 0.88em;
+  background-color: $color-gray-100;
+  color: $color-danger;
+  border: 1px solid $color-gray-200;
+  padding: 1px 6px;
+  border-radius: $radius-sm;
+  font-weight: 600;
+}
+
+// Многострочные блоки кода (pre)
+pre {
+  font-family: $font-code;
+  background-color: var(--code-surface);
+  color: var(--code-surface-text);
+  padding: 1.25rem;
+  border-radius: $radius-md;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  box-shadow: $shadow-sm;
+
+  code {
+    background-color: transparent;
+    color: inherit;
+    border: none;
+    padding: 0;
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 400;
+  }
+}
+
+// Выделение текста мышью
+::selection {
+  background-color: $color-primary-light;
+  color: $color-primary;
+}

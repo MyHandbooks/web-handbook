@@ -1,0 +1,130 @@
+<div class="topic-container">
+
+  <header class="topic-header">
+    <h1>18. Взаимодействие (cursor, pointer-events, accent-color)</h1>
+    <p class="lead">
+      CSS управляет не только внешним видом, но и тактильной обратной связью интерфейса: формой курсора,
+      реакцией на клики, поведением выделения текста и цветом нативных контролов формы.
+    </p>
+  </header>
+
+  <app-cheat-sheet [items]="cheatSheetItems"></app-cheat-sheet>
+
+  <section class="topic-section">
+    <app-playground
+      [code]="code()"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="reset()"
+      theme="primary"
+    >
+      <div controls>
+        <div class="panel-section-title">Указатель и события</div>
+
+        <app-playground-toggle
+          label="cursor"
+          [options]="cursorOptions"
+          [(value)]="cursor"
+        ></app-playground-toggle>
+
+        <app-playground-toggle
+          label="pointer-events"
+          [options]="pointerEventsOptions"
+          [(value)]="pointerEvents"
+        ></app-playground-toggle>
+
+        <div class="panel-section-title">Выделение и нативные контролы</div>
+
+        <app-playground-toggle
+          label="user-select"
+          [options]="userSelectOptions"
+          [(value)]="userSelect"
+        ></app-playground-toggle>
+
+        <app-playground-toggle
+          label="accent-color"
+          [options]="accentColorOptions"
+          [(value)]="accentColor"
+        ></app-playground-toggle>
+      </div>
+
+      <div preview class="interactivity-preview-stage">
+        <div
+          class="interactive-card"
+          [style.cursor]="cursor()"
+          [style.pointer-events]="pointerEvents()"
+          [style.user-select]="userSelect()"
+          [style.accent-color]="accentColor()"
+        >
+          <div class="card-action-row">
+            <button type="button" class="demo-button" (click)="incrementClicks()">
+              Нажми на кнопку
+            </button>
+            <span class="click-counter">Кликов: {{ clickCount() }}</span>
+          </div>
+
+          <p class="selectable-sample">
+            Попробуйте выделить этот текст мышью: при <code>user-select: all</code> он выделяется целиком одним кликом, а при <code>none</code> — не выделяется.
+          </p>
+
+          <div class="native-controls-row">
+            <label class="native-control">
+              <input type="checkbox" checked />
+              <span>Checkbox</span>
+            </label>
+
+            <label class="native-control">
+              <input type="radio" name="accent-demo" checked />
+              <span>Radio</span>
+            </label>
+
+            <label class="native-control range-control">
+              <span>Range</span>
+              <input type="range" min="0" max="100" value="65" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </app-playground>
+  </section>
+
+  <section class="topic-section">
+    <h2>Особенности и доступность интерактивных свойств</h2>
+
+    <app-info-block type="warning" title="pointer-events: none не отключает клавиатуру">
+      Свойство <code>pointer-events: none</code> блокирует только мышь и сенсорные нажатия, но элемент по-прежнему остается
+      доступным через клавишу <code>Tab</code>, может быть активирован нажатием <code>Enter</code> или <code>Space</code> и озвучивается скринридерами.
+      Для полноценного отключения контрола используйте HTML-атрибут <code>disabled</code> или атрибут <code>inert</code> на контейнере.
+    </app-info-block>
+
+    <div class="comparison-grid">
+      <article class="comparison-card">
+        <h3><code>cursor</code> и обратная связь</h3>
+        <ul>
+          <li><code>pointer</code> сигнализирует о кликабельном действии (ссылки, кнопки).</li>
+          <li><code>not-allowed</code> визуально предупреждает о запрете, но не блокирует клик сам по себе.</li>
+          <li><code>grab</code> / <code>grabbing</code> применяются для перетаскиваемых карточек и слайдеров.</li>
+          <li>При <code>pointer-events: none</code> браузер игнорирует заданный <code>cursor</code> на самом элементе.</li>
+        </ul>
+      </article>
+
+      <article class="comparison-card">
+        <h3><code>accent-color</code> и <code>user-select</code></h3>
+        <ul>
+          <li><code>accent-color</code> позволяет в одну строку стилизовать нативные <code>checkbox</code>, <code>radio</code>, <code>range</code> и <code>progress</code> с сохранением доступности ОС.</li>
+          <li><code>user-select: none</code> полезен для кнопок и UI-иконок, чтобы избежать случайного синего выделения при двойном клике.</li>
+          <li><code>user-select: all</code> удобен для токенов, промокодов и команд терминала.</li>
+        </ul>
+      </article>
+    </div>
+
+    <app-code-block
+      [code]="smoothScrollSnippet"
+      language="css"
+      title="Плавная прокрутка с учетом настроек доступности"
+    ></app-code-block>
+  </section>
+
+</div>

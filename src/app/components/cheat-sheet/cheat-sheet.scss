@@ -1,0 +1,119 @@
+@use "../../../styles/variables" as *;
+
+:host {
+  display: block;
+}
+
+.cheat-sheet {
+  container-type: inline-size;
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+  box-shadow: $shadow-sm;
+}
+
+.cheat-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.25rem;
+  background-color: var(--header-surface);
+  border-bottom: 1px solid var(--header-border);
+
+  .cheat-sheet-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: $color-gray-900;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .cheat-sheet-count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $color-gray-600;
+    background-color: $color-white;
+    border: 1px solid $color-gray-200;
+    padding: 0.15rem 0.5rem;
+    border-radius: $radius-sm;
+  }
+}
+
+.cheat-sheet-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cheat-sheet-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 2fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid $color-gray-200;
+  background-color: $color-white;
+  transition: background-color $transition-fast;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: $color-gray-100;
+  }
+
+  @container (max-width: 680px) {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+    align-items: flex-start;
+  }
+}
+
+.cheat-sheet-prop code {
+  color: $color-primary-dark;
+  background-color: $color-primary-100;
+  border: 1px solid color-mix(in srgb, #{$color-primary} 25%, transparent);
+  font-weight: 700;
+}
+
+.cheat-sheet-values code {
+  color: $color-gray-800;
+  background-color: $color-gray-100;
+  border: 1px solid $color-gray-200;
+  font-size: 0.82rem;
+  word-break: break-word;
+}
+
+.cheat-sheet-desc {
+  font-size: 0.875rem;
+  color: $color-gray-700;
+  line-height: 1.45;
+}
+
+.copy-snippet-btn {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $color-gray-700;
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-300;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all $transition-fast;
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+    background-color: $color-primary-light;
+  }
+
+  &.copied {
+    color: $color-success;
+    border-color: $color-success;
+    background-color: $color-success-light;
+  }
+}

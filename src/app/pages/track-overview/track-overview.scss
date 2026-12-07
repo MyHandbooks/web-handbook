@@ -1,0 +1,44 @@
+@use '../../../styles/variables' as *;
+
+.overview-header {
+  margin-bottom: 2rem;
+}
+
+.overview-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.overview-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: $radius-sm;
+  background-color: $color-primary-light;
+  color: $color-primary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.overview-stats {
+  font-size: 0.85rem;
+  color: $color-gray-500;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.overview-empty {
+  grid-column: 1 / -1;
+  padding: 2rem;
+  text-align: center;
+  color: $color-gray-500;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+}

@@ -1,0 +1,130 @@
+<div class="topic-container">
+  <header class="topic-header">
+    <h1>22. CSS-переменные (var, темизация, &#64;property)</h1>
+    <p class="lead">
+      Пользовательские свойства (CSS Custom Properties) позволяют хранить дизайн-токены прямо в
+      браузере, наследовать их по DOM-дереву, переключать темы без перекомпиляции и анимировать
+      сложные значения через <code>&#64;property</code>.
+    </p>
+  </header>
+
+  <section class="topic-section">
+    <app-cheat-sheet [items]="cheatSheet"></app-cheat-sheet>
+  </section>
+
+  <section class="topic-section">
+    <app-playground
+      [code]="code()"
+      theme="accent"
+      browserAddress="css-variables.local"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="onPresetSelect($event)"
+      (reset)="onReset()"
+    >
+      <div controls>
+        <div class="panel-section-title">Токены карточки</div>
+        <app-playground-toggle
+          label="Акцентный цвет (--card-accent)"
+          [options]="accentOptions"
+          [value]="accentColor()"
+          (valueChange)="onAccentChange($event)"
+        ></app-playground-toggle>
+
+        <app-playground-slider
+          label="Скругление (--card-radius)"
+          [min]="0"
+          [max]="24"
+          [value]="radius()"
+          (valueChange)="onRadiusChange($event)"
+        ></app-playground-slider>
+
+        <app-playground-slider
+          label="Внутренний отступ (--card-pad)"
+          [min]="8"
+          [max]="32"
+          [value]="padding()"
+          (valueChange)="onPaddingChange($event)"
+        ></app-playground-slider>
+
+        <div class="panel-section-title">Механизм fallback</div>
+        <app-playground-toggle
+          label="Состояние --card-accent"
+          [options]="fallbackOptions"
+          [value]="fallbackDemo()"
+          (valueChange)="onFallbackChange($event)"
+        ></app-playground-toggle>
+      </div>
+
+      <div
+        preview
+        class="vars-preview-wrapper"
+        [style.--card-accent]="fallbackDemo() === 'Задана' ? accentColor() : null"
+        [style.--card-radius.px]="radius()"
+        [style.--card-pad.px]="padding()"
+      >
+        <article class="themed-card">
+          <div class="themed-card-head">
+            <span class="themed-badge">
+              {{ fallbackDemo() === 'Задана' ? accentColor() : 'fallback: #64748b' }}
+            </span>
+            <span class="themed-metrics">
+              radius: {{ radius() }}px | pad: {{ padding() }}px
+            </span>
+          </div>
+          <h3>Карточка на CSS-переменных</h3>
+          <p>
+            Все отступы, радиус и акцентная полоса этой карточки читаются из
+            <code>--card-accent</code>, <code>--card-radius</code> и <code>--card-pad</code> на
+            родительской обёртке.
+          </p>
+          <button type="button" class="themed-action">Акцентная кнопка</button>
+        </article>
+      </div>
+    </app-playground>
+  </section>
+
+  <section class="topic-section">
+    <h2>CSS-переменные против SCSS-переменных</h2>
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <h3>CSS Custom Properties (--var)</h3>
+        <p>
+          Работают в runtime внутри браузера. Участвуют в каскаде и наследовании, меняются через
+          <code>&#64;media</code>, классы тем (<code>[data-theme="dark"]</code>) и JavaScript
+          (<code>setProperty</code>).
+        </p>
+      </div>
+
+      <div class="comparison-card">
+        <h3>SCSS-переменные ($var)</h3>
+        <p>
+          Вычисляются один раз на этапе сборки проекта. После компиляции превращаются в обычные
+          статические значения и не могут реагировать на DOM-контекст или действия пользователя.
+        </p>
+      </div>
+    </div>
+
+    <h2>Типизация и анимация через &#64;property</h2>
+    <p>
+      Обычные CSS-переменные браузер воспринимает как произвольный текст, поэтому не может плавно
+      интерполировать их в <code>transition</code> или <code>&#64;keyframes</code> (например, угол
+      внутри <code>conic-gradient</code>). Директива <code>&#64;property</code> регистрирует тип
+      значения, разрешая аппаратную анимацию:
+    </p>
+
+    <app-code-block
+      [code]="propertyCode"
+      language="css"
+      title="Анимация градиента с @property"
+    ></app-code-block>
+
+    <app-info-block type="note" title="Как работает fallback в var()">
+      Второй аргумент функции <code>var(--card-accent, #64748b)</code> срабатывает только тогда,
+      когда переменная <code>--card-accent</code> вообще не объявлена в области видимости. Если же
+      ей задано некорректное значение (например, <code>20px</code> для цвета), браузер откатится к
+      значению свойства по умолчанию, а не к fallback.
+    </app-info-block>
+  </section>
+</div>

@@ -1,0 +1,37 @@
+@use '../../../../styles/variables' as *;
+
+.topic-pager {
+  max-width: 1100px;
+  margin: 2.5rem auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  .pager-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid $color-gray-200;
+    border-radius: $radius-md;
+    background-color: $color-gray-50;
+    color: $color-gray-800;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: $shadow-sm;
+    transition: border-color $transition-fast, background-color $transition-fast, color $transition-fast;
+
+    &:hover {
+      border-color: $color-primary;
+      background-color: $color-primary-light;
+      color: $color-primary-dark;
+    }
+
+    .pager-arrow {
+      font-size: 1rem;
+      line-height: 1;
+    }
+  }
+}

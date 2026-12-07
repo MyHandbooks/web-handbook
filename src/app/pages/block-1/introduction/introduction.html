@@ -1,0 +1,142 @@
+<div class="topic-container">
+  
+  <header class="topic-header">
+    <h1>1. Введение, каскад и @layer</h1>
+    <p class="lead">CSS (Cascading Style Sheets) — это язык стилей, который отвечает за внешний вид веб-страниц: цвета, шрифты, расположение элементов и адаптивность.</p>
+  </header>
+
+  <app-cheat-sheet [items]="cheatSheetItems" />
+
+  <!-- Блок 1: Анатомия правила -->
+  <section class="topic-section">
+    <h2>Анатомия CSS-правила</h2>
+    <p>CSS состоит из правил. Каждое правило указывает браузеру, к какому элементу применить стили и какие именно свойства изменить.</p>
+    
+    <div class="anatomy-visual">
+      <span class="anatomy-part selector">.box</span> 
+      <span class="anatomy-brace">{{ '{' }}</span>
+      <span class="anatomy-part property">background-color</span>: 
+      <span class="anatomy-part value">blue</span>;
+      <span class="anatomy-brace">{{ '}' }}</span>
+    </div>
+
+    <div class="anatomy-legend">
+      <p><strong>Селектор</strong> (<code>.box</code>) — указывает, какой элемент (или элементы) на странице нужно стилизовать.</p>
+      <p><strong>Свойство</strong> (<code>background-color</code>) — какую именно характеристику элемента мы хотим изменить.</p>
+      <p><strong>Значение</strong> (<code>blue</code>) — новое значение для этого свойства.</p>
+    </div>
+
+    <app-info-block type="error" title="Забытая точка с запятой">
+      <p>Всегда ставьте точку с запятой (<code>;</code>) в конце каждой декларации свойства. Если её пропустить, браузер проигнорирует не только это свойство, но и все последующие правила внутри блока.</p>
+    </app-info-block>
+  </section>
+
+  <!-- Блок 2: Способы подключения -->
+  <section class="topic-section">
+    <h2>Способы подключения CSS</h2>
+    <p>Существует три способа добавить стили на страницу. Нажми на вкладки, чтобы увидеть синтаксис для каждого метода:</p>
+
+    <div class="tabs-control">
+      <button (click)="linkingMethod.set('inline')" [class.active]="linkingMethod() === 'inline'">Инлайновые стили (Inline)</button>
+      <button (click)="linkingMethod.set('internal')" [class.active]="linkingMethod() === 'internal'">Внутренние стили (Internal)</button>
+      <button (click)="linkingMethod.set('external')" [class.active]="linkingMethod() === 'external'">Внешние стили (External)</button>
+    </div>
+
+    <div class="tab-content">
+      @if (linkingMethod() === 'inline') {
+        <div>
+          <p>Стили пишутся прямо в HTML-теге через атрибут <code>style</code>. Метод применяется только к одному конкретному элементу на странице.</p>
+          <app-code-block language="html" [code]="inlineSnippet()"></app-code-block>
+        </div>
+      }
+      @if (linkingMethod() === 'internal') {
+        <div>
+          <p>Стили пишутся внутри HTML-файла в специальном теге <code>&lt;style&gt;</code> (обычно внутри тега <code>&lt;head&gt;</code>).</p>
+          <app-code-block language="html" [code]="internalSnippet()"></app-code-block>
+        </div>
+      }
+      @if (linkingMethod() === 'external') {
+        <div>
+          <p><strong>Самый лучший и рекомендуемый способ.</strong> Стили пишутся в отдельном файле с расширением <code>.css</code> и подключаются в HTML через тег <code>&lt;link&gt;</code>.</p>
+          
+          <app-code-block language="html" [code]="externalHtmlSnippet()"></app-code-block>
+        </div>
+      }
+    </div>
+
+    <app-info-block type="tip" title="Почему внешние стили лучше?">
+      <p>Внешний CSS-файл кэшируется браузером после первого обращения. При переходе на другие страницы сайта стили загружаются мгновенно, экономя трафик пользователя и ускоряя рендеринг.</p>
+    </app-info-block>
+  </section>
+
+  <!-- Блок 3: Каскад и слои @layer -->
+  <section class="topic-section">
+    <h2>Каскад и слои <code>&#64;layer</code></h2>
+    <p>Когда к одному элементу подходят несколько правил, браузер разрешает конфликт через <strong>каскад</strong>: проверяет происхождение стилей, каскадные слои (<code>&#64;layer</code>), специфичность селекторов и порядок объявления.</p>
+    <p>Директива <code>&#64;layer</code> позволяет заранее задать иерархию целых групп стилей. Правило из более приоритетного слоя победит правило из раннего слоя даже при меньшей специфичности селектора.</p>
+
+    <app-code-block language="css" [code]="layerSnippet()"></app-code-block>
+
+    <app-info-block type="note" title="Стили вне &#64;layer">
+      <p>Любые обычные стили, не обёрнутые в <code>&#64;layer</code>, всегда имеют более высокий приоритет, чем правила внутри слоёв. Исключение — правила с <code>!important</code>: для них порядок слоёв инвертируется.</p>
+    </app-info-block>
+  </section>
+
+  <!-- Блок 4: Интерактивная песочница -->
+  <section class="topic-section">
+    <h2>Интерактивная песочница</h2>
+    <p>Настраивай стили демонстрационного бокса с помощью ползунков на пульте управления. Сгенерированный чистый CSS-код отобразится ниже:</p>
+
+    <app-playground
+      [code]="generatedCss()"
+      theme="primary"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="resetPlayground()"
+    >
+      
+      <!-- СЛОТ КОНТРОЛЛЕРОВ -->
+      <div controls>
+        <div class="control-item">
+          <div class="control-row">
+            <span class="control-label font-bold">Цвет фона:</span>
+            <app-color-selector [(color)]="selectedColor"></app-color-selector>
+          </div>
+        </div>
+
+        <app-playground-slider 
+          label="Скругление (border-radius)" 
+          property="border-radius"
+          [(value)]="radiusValue" 
+          [(unit)]="radiusUnit"
+          [min]="0"
+          [max]="radiusMax()"
+        ></app-playground-slider>
+
+        <app-playground-slider 
+          label="Внутренний отступ (padding)" 
+          property="padding"
+          [(value)]="paddingValue" 
+          [(unit)]="paddingUnit"
+          [min]="0"
+          [max]="paddingMax()"
+        ></app-playground-slider>
+      </div>
+
+      <!-- СЛОТ ИНТЕРАКТИВНОГО ПРЕВЬЮ -->
+      <div preview>
+        <div class="preview-box" [ngStyle]="{
+          'background-color': selectedColor(),
+          'border-radius': borderRadius(),
+          'padding': padding()
+        }">
+          <span class="preview-text">CSS</span>
+        </div>
+      </div>
+
+    </app-playground>
+  </section>
+
+</div>

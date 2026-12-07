@@ -1,0 +1,144 @@
+<div class="topic-container">
+  <header class="topic-header">
+    <h1>19. Переходы и трансформации (transition, transform)</h1>
+    <p class="lead">
+      Свойство <code>transition</code> отвечает за плавное изменение CSS-значений между состояниями
+      (например, при наведении <code>:hover</code>), а <code>transform</code> позволяет сдвигать,
+      поворачивать и масштабировать элемент без пересчёта соседних блоков.
+    </p>
+  </header>
+
+  <section class="topic-section">
+    <app-cheat-sheet
+      title="Шпаргалка по transition и transform"
+      [items]="cheatSheetItems"
+    ></app-cheat-sheet>
+  </section>
+
+  <section class="topic-section">
+    <app-playground
+      [code]="code()"
+      theme="primary"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="resetPlayground()"
+    >
+      <div controls>
+        <div class="panel-section-title">Состояние элемента</div>
+
+        <app-playground-toggle
+          label="Состояние"
+          [options]="stateOptions"
+          [(value)]="activeState"
+        ></app-playground-toggle>
+
+        <div class="panel-section-title">Параметры transform</div>
+
+        <app-playground-slider
+          label="Сдвиг (translateX)"
+          [min]="-60"
+          [max]="60"
+          [(value)]="translateX"
+        ></app-playground-slider>
+
+        <app-playground-slider
+          label="Поворот (rotate)"
+          [min]="-180"
+          [max]="180"
+          [customUnits]="['deg']"
+          unit="deg"
+          [(value)]="rotate"
+        ></app-playground-slider>
+
+        <app-playground-slider
+          label="Масштаб (scale)"
+          [min]="0.5"
+          [max]="1.5"
+          unit="x"
+          [(value)]="scale"
+        ></app-playground-slider>
+
+        <div class="panel-section-title">Параметры transition</div>
+
+        <app-playground-slider
+          label="Длительность (duration)"
+          [min]="100"
+          [max]="1000"
+          [customUnits]="['ms']"
+          [(unit)]="durationUnit"
+          [(value)]="duration"
+        ></app-playground-slider>
+
+        <app-playground-toggle
+          label="Функция времени (timing)"
+          [options]="timingOptions"
+          [(value)]="timing"
+        ></app-playground-toggle>
+      </div>
+
+      <div preview class="transition-stage">
+        <div
+          class="preview-box"
+          [class.is-transformed]="isTransformed()"
+          [ngStyle]="previewVars()"
+        >
+          <span class="preview-title">Карточка</span>
+          <span class="preview-hint">Наведите курсор или переключите состояние</span>
+        </div>
+      </div>
+    </app-playground>
+  </section>
+
+  <section class="topic-section theory-section">
+    <h2>Почему transform и opacity работают на 60fps</h2>
+    <p>
+      Перед отрисовкой кадра браузер проходит через три основных этапа конвейера:
+      <strong>Layout</strong> (расчёт размеров и координат всех блоков),
+      <strong>Paint</strong> (отрисовка пикселей, теней и текста) и
+      <strong>Composite</strong> (сборка готовых слоёв на видеокарте).
+    </p>
+
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <h3>Layout-свойства (width, margin, top)</h3>
+        <ul>
+          <li>Изменяют геометрию элемента и сдвигают соседние блоки.</li>
+          <li>Вынуждают браузер заново выполнять Layout и Paint на каждом кадре.</li>
+          <li>Нагружают основной поток CPU, из-за чего анимация может подтормаживать.</li>
+        </ul>
+      </div>
+
+      <div class="comparison-card accent-card">
+        <h3>GPU-свойства (transform, opacity)</h3>
+        <ul>
+          <li>Элемент выносится в отдельный композитный слой на GPU.</li>
+          <li>Трансформации не влияют на положение соседних элементов в потоке.</li>
+          <li>Браузер пропускает Layout и Paint, сразу выполняя Composite со стабильными 60fps.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="code-compare-grid">
+      <app-code-block
+        [code]="performanceBadCode"
+        language="css"
+        title="Неоптимально (CPU Layout)"
+      ></app-code-block>
+      <app-code-block
+        [code]="performanceGoodCode"
+        language="css"
+        title="Оптимально (GPU Composite)"
+      ></app-code-block>
+    </div>
+
+    <app-info-block type="tip" title="Совет по отзывчивости">
+      <p>
+        Никогда не пишите <code>transition: all 0.3s</code> в рабочих проектах — браузер будет
+        отслеживать изменения десятков лишних свойств. Перечисляйте только нужные свойства,
+        например: <code>transition: transform 0.25s ease, opacity 0.25s ease;</code>.
+      </p>
+    </app-info-block>
+  </section>
+</div>

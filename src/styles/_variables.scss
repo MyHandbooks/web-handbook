@@ -1,0 +1,87 @@
+// ==========================================================================
+// ГЛОБАЛЬНАЯ ДИЗАЙН-СИСТЕМА (ПЕРЕМЕННЫЕ)
+// Цвета и тени проксируются через CSS Custom Properties из _themes.scss
+// ==========================================================================
+
+// 1. НЕЙТРАЛЬНЫЕ ОТТЕНКИ (адаптируются к светлой/тёмной теме)
+$color-white:     var(--surface-page);
+$color-surface:   var(--surface-elevated);
+$color-gray-50:   var(--gray-50);   // Подложки, сайдбар
+$color-gray-100:  var(--gray-100);  // Легкие ховеры, кнопки, подложки блоков кода
+$color-gray-200:  var(--gray-200);  // Границы, разделительные линии
+$color-gray-300:  var(--gray-300);  // Фокусные границы
+$color-gray-400:  var(--gray-400);  // Плейсхолдеры
+$color-gray-500:  var(--gray-500);  // Иконки
+$color-gray-600:  var(--gray-600);  // Вторичный текст, подписи
+$color-gray-700:  var(--gray-700);  // Основной текст статей
+$color-gray-800:  var(--gray-800);  // Контрастный текст
+$color-gray-900:  var(--gray-900);  // Заголовки
+
+// 2. ФУНКЦИОНАЛЬНЫЕ СЕГМЕНТЫ ЦВЕТОВ (Фоны, Рамки, Тексты)
+
+// Синий (Бренд / Primary / Фокусы)
+$color-primary-light: var(--primary-light);
+$color-primary-100:   var(--primary-100);
+$color-primary:       var(--primary);
+$color-primary-hover: var(--primary-hover);
+$color-primary-dark:  var(--primary-dark);
+
+// Зеленый (Успех / Best-practices / Классы)
+$color-success-light: var(--success-light);
+$color-success-100:   var(--success-100);
+$color-success:       var(--success);
+$color-success-hover: var(--success-hover);
+$color-success-dark:  var(--success-dark);
+
+// Оранжевый (Предупреждения / Важное / ID селекторы)
+$color-warning-light: var(--warning-light);
+$color-warning-100:   var(--warning-100);
+$color-warning:       var(--warning);
+$color-warning-dark:  var(--warning-dark);
+$color-warning-deep:  var(--warning-deep);
+
+// Красный (Ошибки / Запреты / Inline-коды)
+$color-danger-light:  var(--danger-light);
+$color-danger-100:    var(--danger-100);
+$color-danger:        var(--danger);
+$color-danger-hover:  var(--danger-hover);
+$color-danger-dark:   var(--danger-dark);
+
+// Фиолетовый (Акценты / Продвинутые селекторы / Атрибуты)
+$color-accent-light:  var(--accent-light);
+$color-accent-100:    var(--accent-100);
+$color-accent:        var(--accent);
+$color-accent-hover:  var(--accent-hover);
+$color-accent-dark:   var(--accent-dark);
+
+// Бирюзовый (Дополнительный / Единицы измерения / Математика)
+$color-teal-light:    var(--teal-light);
+$color-teal-100:      var(--teal-100);
+$color-teal:          var(--teal);
+$color-teal-hover:    var(--teal-hover);
+$color-teal-dark:     var(--teal-dark);
+
+// 6. ЦВЕТА ПОДСВЕТКИ КОДА (VS Code Light / Dark Modern)
+$color-code-tag:      var(--code-tag);
+$color-code-selector: var(--code-selector);
+$color-code-property: var(--code-property);
+$color-code-value:    var(--code-value);
+$color-code-variable: var(--code-variable);
+
+// 3. ТИПОГРАФИКА
+$font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+$font-code: 'Fira Code', 'Courier New', Courier, monospace;
+
+// 4. ГЕОМЕТРИЯ И ТЕНИ
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+
+$shadow-sm: var(--shadow-sm);
+$shadow-md: var(--shadow-md);
+$shadow-lg: var(--shadow-lg);
+
+// 5. ТАЙМИНГИ АНИМАЦИИ И ПЕРЕХОДОВ
+$transition-fast:   0.15s ease-in-out;
+$transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-slow:   0.4s cubic-bezier(0.4, 0, 0.2, 1);

@@ -1,0 +1,103 @@
+<div class="sandbox-section">
+  <h3>Интерактивный стенд: Относительность em и rem</h3>
+  <p class="section-desc">
+    Настраивай базовые шрифты окружения (корень документа и родитель) и посмотри, как меняются реальные пиксельные размеры дочернего элемента при переключении относительных величин <code>em</code> и <code>rem</code>.
+  </p>
+
+  <app-playground 
+    [code]="generatedCss()" 
+    theme="teal"
+    [(rootFontSize)]="rootFontSize"
+    [(parentFontSize)]="parentFontSize"
+  >
+    <!-- СЛОТ ДЛЯ ПУЛЬТА УПРАВЛЕНИЯ -->
+    <div controls>
+      <div class="panel-section-title">Внешнее окружение (Контекст):</div>
+      
+      <!-- Слайдер для шрифта корня (px) -->
+      <app-playground-slider 
+        label="Корень (:root) font-size" 
+        property="root-font-size"
+        [(value)]="rootFontSize"
+      ></app-playground-slider>
+      <span class="control-subtext">
+        База для вычисления всех значений <code>rem</code> на странице.
+      </span>
+
+      <!-- Слайдер для шрифта родителя (px) -->
+      <app-playground-slider 
+        label="Родитель (.parent) font-size" 
+        property="parent-font-size"
+        [(value)]="parentFontSize"
+      ></app-playground-slider>
+      <span class="control-subtext">
+        База для значений <code>em</code> у шрифта прямого наследника.
+      </span>
+
+      <div class="panel-section-title">Свойства элемента:</div>
+
+      <!-- Слайдер шрифта элемента с динамическими вычисляемыми лимитами -->
+      <app-playground-slider 
+        label="font-size (размер шрифта)" 
+        property="font-size"
+        [(value)]="fontSizeValue" 
+        [(unit)]="fontSizeUnit"
+        [min]="fontSizeMin()"
+        [max]="fontSizeMax()"
+      ></app-playground-slider>
+
+      <!-- Слайдер ширины элемента -->
+      <app-playground-slider 
+        label="width (ширина)" 
+        property="width"
+        [(value)]="widthValue" 
+        [(unit)]="widthUnit"
+        [min]="widthMin()"
+        [max]="widthMax()"
+      ></app-playground-slider>
+
+      <!-- Слайдер внутреннего отступа элемента -->
+      <app-playground-slider 
+        label="padding (отступ)" 
+        property="padding"
+        [(value)]="paddingValue" 
+        [(unit)]="paddingUnit"
+        [min]="paddingMin()"
+        [max]="paddingMax()"
+      ></app-playground-slider>
+    </div>
+
+    <!-- СЛОТ ДЛЯ ИНТЕРАКТИВНОГО ПРЕВЬЮ -->
+    <div preview class="environment-container">
+      <span class="env-label">Эмуляция браузера (база :root = {{ rootFontSize() }}px)</span>
+      
+      <!-- Родительский бокс-имитатор -->
+      <div class="parent-box" [ngStyle]="parentStyles()">
+        <span class="parent-box-label">Родитель (.parent) [font-size: {{ parentFontSize() }}px]</span>
+        
+        <!-- Тестируемый элемент -->
+        <div class="target-box" [ngStyle]="targetStyles()">
+          <span class="target-text">Элемент</span>
+          
+          <!-- Информационная табличка реальных размеров в пикселях -->
+          <div class="metrics-overlay">
+            <div class="metric-line font-size-metric">
+              font-size: <strong>{{ calculatedFontSizePx() }}px</strong> 
+              <span class="formula">({{ fontSizeValue() }}{{ fontSizeUnit() }})</span>
+            </div>
+            <div class="metric-line width-metric">
+              width: <strong>{{ calculatedWidthPx() }}px</strong>
+              <span class="formula">({{ widthValue() }}{{ widthUnit() }})</span>
+            </div>
+            <div class="metric-line padding-metric">
+              padding: <strong>{{ calculatedPaddingPx() }}px</strong>
+              <span class="formula">({{ paddingValue() }}{{ paddingUnit() }})</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </app-playground>
+</div>

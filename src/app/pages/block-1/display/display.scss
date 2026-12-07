@@ -1,0 +1,94 @@
+@use "../../../../styles/variables" as *;
+@use "../../../../styles/shared" as *;
+
+// Блок анализа текущего поведения (проецируется внутрь controls-панели)
+.behavior-summary {
+  @include info-summary-card;
+}
+
+.summary-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: $color-gray-900;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summary-text {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: $color-gray-700;
+  margin: 0;
+
+  &.warning-text {
+    color: $color-warning-dark;
+    border-top: 1px dashed $color-gray-200;
+    padding-top: 0.5rem;
+    margin-top: 0.25rem;
+  }
+}
+
+// ==========================================================================
+// ЭМУЛЯЦИЯ ЧИСТОГО БРАУЗЕРНОГО ПОТОКА (NORMAL FLOW PREVIEW)
+// ==========================================================================
+
+.flow-container {
+  width: 100%;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  display: block; 
+  
+  // Полностью убираем вложенный белый фон, серые рамки и тени,
+  // так как холстом теперь служит само белоснежное окно нашего симулятора
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+// Базовые элементы макета в потоке
+.flow-box {
+  width: 100px;
+  height: 55px;
+  margin: 10px;
+  display: inline-block; // По умолчанию inline-block, чтобы стоять в ряд при inline-цели
+  border-radius: $radius-md;
+  text-align: center;
+  box-sizing: border-box;
+  box-shadow: $shadow-sm;
+  transition: all $transition-normal;
+  line-height: 55px; 
+
+  .box-label {
+    font-family: $font-main;
+    font-weight: 700;
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  &.box-first {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+
+  &.box-target {
+    background-color: #6d28d9;
+    color: #ffffff;
+    border: 2px solid #5b21b6;
+    
+    // Плавное сжатие строчного контента
+    padding: 0 1rem;
+    
+    // Динамический сброс размеров при inline-сжатии (эмуляция браузера)
+    &[style*="display: inline"] {
+      line-height: 1.5;
+      padding: 6px 12px;
+      width: auto;
+      height: auto;
+    }
+  }
+
+  &.box-third {
+    background-color: #15803d;
+    color: #ffffff;
+  }
+}

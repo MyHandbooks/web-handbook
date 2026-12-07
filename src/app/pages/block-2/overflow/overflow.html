@@ -1,0 +1,155 @@
+<div class="topic-container">
+
+  <header class="topic-header">
+    <h1>7. Переполнение и видимость (overflow, opacity)</h1>
+    <p class="lead">
+      Когда контент больше контейнера или элемент нужно временно скрыть, важно выбрать правильный механизм:
+      обрезать без создания скролла (<code>clip</code>), включить прокрутку (<code>auto</code>), сделать прозрачным
+      (<code>opacity</code>) или скрыть с сохранением места (<code>visibility</code>).
+    </p>
+  </header>
+
+  <app-cheat-sheet [items]="cheatSheetItems"></app-cheat-sheet>
+
+  <section class="topic-section">
+    <app-playground
+      [code]="code()"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="reset()"
+      theme="primary"
+    >
+      <div controls>
+        <div class="panel-section-title">Переполнение</div>
+
+        <app-playground-toggle
+          label="overflow"
+          [options]="overflowOptions"
+          [(value)]="overflow"
+        ></app-playground-toggle>
+
+        <app-playground-toggle
+          label="text-overflow"
+          [options]="textOverflowOptions"
+          [(value)]="textOverflow"
+        ></app-playground-toggle>
+
+        <div class="panel-section-title">Видимость и прозрачность</div>
+
+        <app-playground-toggle
+          label="visibility"
+          [options]="visibilityOptions"
+          [(value)]="visibility"
+        ></app-playground-toggle>
+
+        <app-playground-slider
+          label="opacity"
+          [min]="0"
+          [max]="1"
+          [(value)]="opacity"
+          [(unit)]="opacityUnit"
+        ></app-playground-slider>
+      </div>
+
+      <div preview class="overflow-preview-stage">
+        <div class="flow-placeholder">
+          <div
+            class="preview-box"
+            [style.overflow]="overflow()"
+            [style.visibility]="visibility()"
+            [style.opacity]="opacity()"
+          >
+            <span class="overflow-badge">NEW +99</span>
+            <p
+              class="preview-text"
+              [class.is-ellipsis]="textOverflow() === 'ellipsis'"
+              [style.overflow]="textOverflow() === 'ellipsis' ? (overflow() === 'visible' ? 'hidden' : overflow()) : null"
+            >
+              Очень длинная строка текста, которая не помещается в ширину карточки и проверяет поведение переполнения.
+            </p>
+            <p class="preview-subtext">
+              Второй абзац внутри контейнера демонстрирует вертикальное переполнение и появление полос прокрутки при scroll или auto.
+            </p>
+          </div>
+        </div>
+        <div class="flow-sibling">Соседний блок в потоке (остается на месте при opacity: 0 и visibility: hidden)</div>
+      </div>
+    </app-playground>
+  </section>
+
+  <section class="topic-section">
+    <h2>Сравнение способов скрытия: opacity vs visibility vs display</h2>
+    <p>
+      Визуально все три свойства могут убрать элемент с экрана, но они по-разному влияют на раскладку, события мыши и доступность.
+    </p>
+
+    <div class="comparison-grid three-cols">
+      <article class="comparison-card">
+        <h3><code>opacity: 0</code></h3>
+        <ul>
+          <li><strong>Место в потоке:</strong> сохраняется, соседние блоки не сдвигаются.</li>
+          <li><strong>Клики и ховер:</strong> элемент продолжает перехватывать события мыши.</li>
+          <li><strong>Клавиатура и скринридеры:</strong> остается в порядке фокуса <code>Tab</code>.</li>
+          <li><strong>Анимация:</strong> плавно анимируется через <code>transition</code>.</li>
+        </ul>
+      </article>
+
+      <article class="comparison-card">
+        <h3><code>visibility: hidden</code></h3>
+        <ul>
+          <li><strong>Место в потоке:</strong> сохраняется (пустое пространство остается).</li>
+          <li><strong>Клики и ховер:</strong> игнорируются, клики проходят сквозь элемент.</li>
+          <li><strong>Клавиатура и скринридеры:</strong> исключается из фокуса и дерева доступности.</li>
+          <li><strong>Анимация:</strong> переключается дискретно в начале или конце перехода.</li>
+        </ul>
+      </article>
+
+      <article class="comparison-card">
+        <h3><code>display: none</code></h3>
+        <ul>
+          <li><strong>Место в потоке:</strong> полностью удаляется, соседи занимают его место.</li>
+          <li><strong>Клики и ховер:</strong> невозможны, элемент не рендерится.</li>
+          <li><strong>Клавиатура и скринридеры:</strong> полностью скрыт от всех пользователей.</li>
+          <li><strong>Анимация:</strong> требует <code>@starting-style</code> и <code>transition-behavior: allow-discrete</code>.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="topic-section">
+    <h2>overflow: hidden против overflow: clip</h2>
+    <p>
+      Оба значения визуально обрезают выходящий за границы контент, но ведут себя принципиально по-разному внутри сложной верстки.
+    </p>
+
+    <div class="comparison-grid">
+      <article class="comparison-card">
+        <h3><code>overflow: hidden</code></h3>
+        <ul>
+          <li>Создает полноценный scroll-контейнер без видимых полос прокрутки.</li>
+          <li>Контент все еще можно прокрутить программно через <code>element.scrollTo()</code> или при фокусе на внутреннем элементе.</li>
+          <li>Ломает работу <code>position: sticky</code> у вложенных потомков, если у предка задан <code>hidden</code>.</li>
+        </ul>
+      </article>
+
+      <article class="comparison-card">
+        <h3><code>overflow: clip</code></h3>
+        <ul>
+          <li>Жестко обрезает контент по границе (или с отступом <code>overflow-clip-margin</code>) без создания scroll-контейнера.</li>
+          <li>Программная прокрутка невозможна — браузер не тратит ресурсы на скролл-область.</li>
+          <li>Безопасен для <code>position: sticky</code>: липкие заголовки внутри работают корректно.</li>
+        </ul>
+      </article>
+    </div>
+
+    <app-info-block type="tip" title="Многоточие в тексте (text-overflow: ellipsis)">
+      Чтобы свойство <code>text-overflow: ellipsis</code> сработало для одной строки, элементу обязательно нужны три правила одновременно:
+      <code>white-space: nowrap</code>, <code>overflow: hidden</code> (или <code>clip</code>) и само <code>text-overflow: ellipsis</code>.
+    </app-info-block>
+
+    <app-code-block [code]="ellipsisSnippet" language="css" title="Однострочная и многострочная обрезка"></app-code-block>
+  </section>
+
+</div>

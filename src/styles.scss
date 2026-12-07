@@ -1,0 +1,66 @@
+@use './styles/themes';
+@use './styles/variables' as *;
+@use './styles/reset';
+@use './styles/typography';
+@use './styles/shared' as *;
+
+.panel-section-title {
+  @include panel-section-title;
+}
+
+.controls-panel > [controls] {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.topic-container {
+  max-width: 1100px;
+  margin: 0 auto;
+
+  // Базовая стилизация структуры статей
+  @include topic-layout;
+
+  .comparison-grid {
+    @include comparison-grid;
+  }
+
+  .comparison-card {
+    @include surface-card;
+  }
+
+  // Адаптация отступов для планшетов
+  @include tablet {
+    .topic-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .topic-section {
+      margin-bottom: 2.5rem;
+    }
+  }
+
+  // Адаптация для мобильных телефонов
+  @include phone {
+    .topic-header {
+      margin-bottom: 1.25rem;
+      
+      h1 {
+        font-size: 1.5rem; // Уменьшаем заголовок на смартфонах
+      }
+
+      .lead {
+        font-size: 1rem;
+      }
+    }
+
+    .topic-section {
+      margin-bottom: 2rem;
+      
+      h2 {
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+      }
+    }
+  }
+}

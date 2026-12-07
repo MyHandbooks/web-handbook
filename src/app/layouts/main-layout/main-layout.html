@@ -1,0 +1,156 @@
+<div class="layout-container" [class.menu-open]="isSidebarOpen()">
+  @if (isSidebarOpen()) {
+    <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+  }
+
+  <aside class="sidebar" [class.open]="isSidebarOpen()">
+    <div class="logo-wrapper">
+      <a routerLink="/" class="logo">Web Handbook</a>
+
+      <button class="sidebar-close-btn" (click)="closeSidebar()" aria-label="Закрыть меню">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+          <path d="M3.72 3.72a.75.75 0 011.06 0L8 6.94l3.22-3.22a.75.75 0 111.06 1.06L9.06 8l3.22 3.22a.75.75 0 11-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 01-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 010-1.06z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="track-switcher" role="tablist" aria-label="Разделы справочника">
+      @for (track of tracks; track track.id) {
+        <button
+          type="button"
+          role="tab"
+          class="track-btn"
+          [class.active]="activeTrack() === track.id"
+          [attr.aria-selected]="activeTrack() === track.id"
+          (click)="selectTrack(track.id)"
+        >
+          {{ track.label }}
+        </button>
+      }
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        [value]="searchQuery()"
+        (input)="onSearchInput($event)"
+        placeholder="Поиск по всем темам..."
+        class="search-input"
+        aria-label="Поиск учебных тем"
+      />
+    </div>
+
+    @if (!searchQuery().trim()) {
+      <div class="sidebar-controls">
+        <a
+          [routerLink]="['/' + activeTrack()]"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="sidebar-control-link"
+        >
+          Оглавление
+        </a>
+        <button
+          type="button"
+          class="sidebar-control-btn"
+          (click)="toggleAllSections()"
+        >
+          {{ allSectionsCollapsed() ? 'Развернуть все' : 'Свернуть все' }}
+        </button>
+      </div>
+    }
+
+    <nav class="navigation">
+      @if (searchQuery().trim()) {
+        <div class="nav-section">Результаты поиска ({{ globalSearchResults().length }})</div>
+        @for (hit of globalSearchResults(); track hit.route) {
+          <a
+            [routerLink]="['/' + hit.route]"
+            routerLinkActive="active"
+            class="nav-link search-hit-link"
+          >
+            <span class="search-track-badge">{{ hit.trackLabel }}</span>
+            <span class="nav-link-text">{{ hit.title }}</span>
+          </a>
+        } @empty {
+          <div class="search-empty">
+            <span>Ничего не найдено</span>
+          </div>
+        }
+      } @else if (activeTrack() !== 'css' && articlesService.isLoading()) {
+        <div class="search-empty">Загрузка тем...</div>
+      } @else {
+        @for (section of sidebarSections(); track section.key) {
+          <div class="nav-group" [class.collapsed]="isSectionCollapsed(section.key)">
+            <button
+              type="button"
+              class="nav-section-toggle"
+              [attr.aria-expanded]="!isSectionCollapsed(section.key)"
+              (click)="toggleSection(section.key)"
+            >
+              <span class="nav-section-title">{{ section.title }}</span>
+              <span class="nav-section-meta">
+                <span class="nav-section-count">{{ section.items.length }}</span>
+                <svg
+                  class="nav-section-chevron"
+                  viewBox="0 0 16 16"
+                  width="12"
+                  height="12"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4.22 6.22a.75.75 0 011.06 0L8 8.94l2.72-2.72a.75.75 0 111.06 1.06l-3.25 3.25a.75.75 0 01-1.06 0L4.22 7.28a.75.75 0 010-1.06z"
+                  ></path>
+                </svg>
+              </span>
+            </button>
+
+            @if (!isSectionCollapsed(section.key)) {
+              <div class="nav-group-items">
+                @for (item of section.items; track item.route) {
+                  <a
+                    [routerLink]="['/' + item.route]"
+                    routerLinkActive="active"
+                    class="nav-link"
+                  >
+                    <span class="nav-link-text">{{ item.id }}. {{ item.title }}</span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        } @empty {
+          <div class="search-empty">Разделы пока пусты</div>
+        }
+      }
+    </nav>
+  </aside>
+
+  <main #contentArea class="content-area">
+    <div class="mobile-topbar">
+      <button
+        type="button"
+        class="mobile-menu-toggle"
+        [class.active]="isSidebarOpen()"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="isSidebarOpen() ? 'Закрыть меню' : 'Открыть меню'"
+      >
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+        <span class="burger-line"></span>
+      </button>
+      <a routerLink="/" class="mobile-topbar-title">Web Handbook</a>
+    </div>
+
+    <app-header></app-header>
+
+    <router-outlet></router-outlet>
+
+    @if (pager(); as pg) {
+      <app-topic-pager [prev]="pg.prev" [next]="pg.next" />
+    }
+
+    <app-footer></app-footer>
+  </main>
+</div>

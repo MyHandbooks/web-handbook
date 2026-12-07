@@ -1,0 +1,132 @@
+<div class="topic-container">
+  <header class="topic-header">
+    <h1>23. Математические функции (calc, min, max, clamp)</h1>
+    <p class="lead">
+      Математические функции CSS позволяют вычислять размеры прямо в браузере, комбинировать
+      разные единицы измерения и строить «резиновую» типографику без единого медиа-запроса.
+    </p>
+  </header>
+
+  <section class="topic-section">
+    <app-cheat-sheet [items]="cheatSheet"></app-cheat-sheet>
+  </section>
+
+  <section class="topic-section">
+    <app-playground
+      [code]="code()"
+      theme="teal"
+      browserAddress="math-functions.local"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="onPresetSelect($event)"
+      (reset)="onReset()"
+    >
+      <div controls>
+        <div class="panel-section-title">Симуляция вьюпорта</div>
+        <app-playground-slider
+          label="Ширина контейнера"
+          [min]="260"
+          [max]="620"
+          [value]="containerWidth()"
+          (valueChange)="onContainerWidthChange($event)"
+        ></app-playground-slider>
+
+        <div class="panel-section-title">Аргументы clamp(MIN, VAL, MAX)</div>
+        <app-playground-slider
+          label="Минимум (MIN, px)"
+          [min]="16"
+          [max]="28"
+          [value]="minPx()"
+          (valueChange)="onMinPxChange($event)"
+        ></app-playground-slider>
+
+        <app-playground-slider
+          label="Гибкая часть (VAL, vw)"
+          [min]="2"
+          [max]="8"
+          [value]="vwPart()"
+          (valueChange)="onVwPartChange($event)"
+        ></app-playground-slider>
+
+        <app-playground-slider
+          label="Максимум (MAX, px)"
+          [min]="32"
+          [max]="64"
+          [value]="maxPx()"
+          (valueChange)="onMaxPxChange($event)"
+        ></app-playground-slider>
+
+        <div class="math-readout">
+          <div class="readout-row">
+            <span>Предпочтительное ({{ vwPart() }}vw):</span>
+            <strong>{{ preferredPx() }}px</strong>
+          </div>
+          <div class="readout-row">
+            <span>Итог clamp():</span>
+            <strong>{{ computedFontPx() }}px</strong>
+          </div>
+          <div class="readout-row">
+            <span>Активная граница:</span>
+            <strong>{{ activeBound() }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div preview class="math-preview-stage">
+        <div class="simulated-viewport" [style.width.px]="containerWidth()">
+          <div class="viewport-ruler">
+            <span>Контейнер: {{ containerWidth() }}px</span>
+            <span>font-size: {{ computedFontPx() }}px</span>
+          </div>
+
+          <h2 class="fluid-heading" [style.font-size.px]="computedFontPx()">
+            Гибкий заголовок
+          </h2>
+
+          <div class="responsive-box">
+            <span class="box-title">width: min(calc(100% - 2rem), 420px)</span>
+            <span class="box-desc">
+              Блок сохраняет боковые поля по 1rem на узком экране и не растягивается шире 420px.
+            </span>
+          </div>
+        </div>
+      </div>
+    </app-playground>
+  </section>
+
+  <section class="topic-section">
+    <h2>Как браузер вычисляет clamp(MIN, VAL, MAX)</h2>
+    <p>
+      Функция <code>clamp(MIN, VAL, MAX)</code> — это компактная запись вложенного выражения
+      <code>max(MIN, min(VAL, MAX))</code>. Сначала браузер ограничивает <code>VAL</code> сверху
+      значением <code>MAX</code>, а затем гарантирует, что результат не упадёт ниже <code>MIN</code>.
+    </p>
+
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <h3>Почему только vw опасен для доступности</h3>
+        <p>
+          Если задать <code>clamp(16px, 4vw, 32px)</code> без относительных единиц, при увеличении
+          масштаба страницы (Zoom 200%) значение <code>vw</code> не меняется, и текст может
+          перестать масштабироваться для пользователей со слабым зрением.
+        </p>
+      </div>
+
+      <div class="comparison-card">
+        <h3>Безопасная формула rem + vw</h3>
+        <p>
+          Добавление базовой единицы <code>rem</code> (например,
+          <code>clamp(1rem, 0.75rem + 2vw, 2.5rem)</code>) привязывает размер шрифта к корневому
+          шрифту пользователя и сохраняет корректное поведение при масштабировании.
+        </p>
+      </div>
+    </div>
+
+    <app-info-block type="warning" title="Пробелы в calc()">
+      Внутри <code>calc()</code> операторы сложения <code>+</code> и вычитания <code>-</code>
+      всегда должны отделяться пробелами с обеих сторон: <code>calc(100% - 2rem)</code>. Запись
+      <code>calc(100%-2rem)</code> невалидна и будет проигнорирована браузером.
+    </app-info-block>
+  </section>
+</div>

@@ -1,0 +1,111 @@
+<div class="topic-container">
+
+  <header class="topic-header">
+    <h1>5. Поток и display (block, inline, flow-root)</h1>
+    <p class="lead">Свойство <code>display</code> определяет тип рендеринга элемента в нормальном потоке документа (Normal Flow) и характер его взаимодействия со смежными блоками.</p>
+  </header>
+
+  <app-cheat-sheet [items]="cheatSheetItems" />
+
+  <!-- Интерактивная песочница нового поколения -->
+  <section class="topic-section">
+    <h2>Интерактивная песочница</h2>
+    <p>Переключай режимы отображения для <strong>Второго элемента (Target)</strong> и наблюдай, как ведут себя соседние блоки в потоке.</p>
+
+    <app-playground
+      [code]="generatedCss()"
+      theme="accent"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="resetPlayground()"
+    >
+      
+      <!-- СЛОТ КОНТРОЛЛЕРОВ -->
+      <div controls>
+        <app-playground-toggle 
+          label="Свойство display" 
+          [(value)]="displayMode" 
+          [options]="['block', 'inline', 'inline-block', 'none']"
+        ></app-playground-toggle>
+
+        <app-playground-toggle 
+          label="Свойство visibility" 
+          [(value)]="visibilityMode" 
+          [options]="['visible', 'hidden']"
+          [class.disabled]="displayMode() === 'none'"
+        ></app-playground-toggle>
+
+        <!-- Информационная сводка текущего поведения -->
+        <div class="behavior-summary">
+          <div class="summary-title">Текущее поведение элемента:</div>
+          @switch (displayMode()) {
+            @case ('block') {
+              <p class="summary-text"><strong>Блочный (block):</strong> Элемент занимает всю ширину контейнера и всегда переносится на новую строку. К нему можно применять любые размеры и отступы.</p>
+            }
+            @case ('inline') {
+              <p class="summary-text"><strong>Строчный (inline):</strong> Элемент встраивается в строку текста. Ему <strong>нельзя</strong> задать ширину и высоту, а вертикальные padding/margin не раздвигают окружающий поток.</p>
+            }
+            @case ('inline-block') {
+              <p class="summary-text"><strong>Строчно-блочный (inline-block):</strong> Элемент располагается в строке, но ведет себя как блок: принимает свойства ширины, высоты и все виды отступов.</p>
+            }
+            @case ('none') {
+              <p class="summary-text"><strong>Убран из потока (none):</strong> Элемент полностью удаляется из макета, а его соседи схлопываются, моментально занимая освободившуюся площадь.</p>
+            }
+          }
+          @if (displayMode() !== 'none' && visibilityMode() === 'hidden') {
+            <p class="summary-text warning-text"><strong>Обратите внимание:</strong> При <code>visibility: hidden</code> элемент скрывается визуально, но его физическое место в потоке <strong>сохраняется</strong>.</p>
+          }
+        </div>
+      </div>
+
+      <!-- СЛОТ ИНТЕРАКТИВНОГО ПРЕВЬЮ -->
+      <div preview class="flow-container">
+        
+        <!-- Элемент 1 (Статичный) -->
+        <div class="flow-box box-first">
+          <span class="box-label">Элемент 1</span>
+        </div>
+
+        <!-- Элемент 2 (Таргет) -->
+        <div 
+          class="flow-box box-target" 
+          [ngStyle]="targetStyles()" 
+          [class.is-hidden]="visibilityMode() === 'hidden' && displayMode() !== 'none'"
+        >
+          <span class="box-label">Target (2)</span>
+        </div>
+
+        <!-- Элемент 3 (Статичный) -->
+        <div class="flow-box box-third">
+          <span class="box-label">Элемент 3</span>
+        </div>
+
+      </div>
+
+    </app-playground>
+  </section>
+
+  <!-- Теория и Бест-практики -->
+  <section class="topic-section">
+    <h2>Сравнительный анализ и правила потока</h2>
+    
+    <app-info-block type="warning" title="Классическая ошибка со строчными элементами">
+      <p>Попытка задать ширину (<code>width</code>), высоту (<code>height</code>) или вертикальные внешние отступы (<code>margin-top</code> / <code>margin-bottom</code>) для строчных элементов вроде <code>&lt;span&gt;</code>, <code>&lt;a&gt;</code> или <code>&lt;strong&gt;</code> ни к чему не приведет. Чтобы размеры применились, измените их режим на <code>inline-block</code> или <code>block</code>.</p>
+    </app-info-block>
+
+    <app-info-block type="tip" title="Разница: display: none против visibility: hidden">
+      <p>Это классический вопрос на технических собеседованиях:</p>
+      <ul>
+        <li><code>display: none</code> — элемент полностью вырезается из дерева рендеринга. Браузер не выделяет под него место, соседние элементы сдвигаются (схлопывание потока).</li>
+        <li><code>visibility: hidden</code> — элемент становится полностью невидимым (как прозрачный), но его геометрические размеры и место в потоке остаются нетронутыми. Элементы вокруг не сдвигаются.</li>
+      </ul>
+    </app-info-block>
+
+    <app-info-block type="note" title="Современный BFC: display: flow-root">
+      <p>Чтобы контейнер изолировал внутренние <code>float</code>-элементы или предотвращал схлопывание внешних отступов (margin collapsing) с дочерними блоками, раньше использовали <code>overflow: hidden</code> или clearfix-хаки. Сегодня для этого есть чистое решение — <code>display: flow-root</code>: оно создаёт новый блочный контекст форматирования (BFC) без риска случайно обрезать тени или выпадающие меню.</p>
+    </app-info-block>
+  </section>
+
+</div>

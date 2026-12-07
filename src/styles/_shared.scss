@@ -1,0 +1,295 @@
+@use './variables' as *;
+
+// Адаптивная сетка
+$breakpoint-phone: 480px;
+$breakpoint-tablet: 768px;
+$breakpoint-laptop: 960px;
+$breakpoint-desktop: 1200px;
+
+// Стили для мобильных телефонов
+@mixin phone {
+  @media (max-width: $breakpoint-phone) {
+    @content;
+  }
+}
+
+// Стили для планшетов
+@mixin tablet {
+  @media (max-width: $breakpoint-tablet) {
+    @content;
+  }
+}
+
+// Стили для экранов ноутбуков
+@mixin laptop {
+  @media (max-width: $breakpoint-laptop) {
+    @content;
+  }
+}
+
+// Общая структура тем и статей учебника
+@mixin topic-layout {
+  .topic-header {
+    margin-bottom: 2.5rem;
+
+    .lead {
+      font-size: 1.125rem;
+      color: $color-gray-700;
+      line-height: 1.6;
+    }
+  }
+
+  .topic-section {
+    margin-bottom: 3.5rem;
+
+    h2 {
+      border-bottom: 2px solid $color-gray-200;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+  }
+}
+
+// Карточка аналитики или краткой теории в пульте управления
+@mixin info-summary-card {
+  background-color: $color-white;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  box-shadow: $shadow-sm;
+
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: $color-gray-900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: $color-gray-700;
+  }
+}
+
+// Панель вычисленных метрик для стендов (DevTools-style)
+@mixin metrics-panel {
+  background-color: var(--metrics-bg);
+  border-radius: $radius-sm;
+  padding: 0.6rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  box-shadow: $shadow-sm;
+
+  .metric-line {
+    font-family: $font-code;
+    font-size: 0.725rem;
+    color: var(--metrics-text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    white-space: nowrap;
+
+    strong {
+      color: var(--metrics-strong);
+      font-weight: 700;
+    }
+
+    .formula {
+      color: $color-gray-500;
+      font-size: 0.65rem;
+    }
+  }
+}
+
+// Контейнер пульта управления песочницей
+@mixin controls-panel {
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-lg;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: $shadow-sm;
+
+  > [controls] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+}
+
+// Заголовок разделов внутри пульта управления
+@mixin panel-section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: $color-gray-900;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid $color-gray-200;
+  padding-bottom: 0.5rem;
+  margin-top: 0.5rem;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+// Обертка для одного интерактивного параметра
+@mixin control-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px dashed $color-gray-200;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+// Кастомный ползунок range
+@mixin range-slider($thumb-color: $color-primary, $hover-color: $color-primary-hover) {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: $color-gray-200;
+  border-radius: $radius-sm;
+  outline: none;
+  margin: 0.25rem 0;
+
+  &:focus {
+    box-shadow: 0 0 0 2px color-mix(in srgb, #{$thumb-color} 18%, transparent);
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: $thumb-color;
+    cursor: pointer;
+    box-shadow: $shadow-sm;
+    transition: transform $transition-fast, background-color $transition-fast;
+
+    &:hover {
+      transform: scale(1.25);
+      background-color: $hover-color;
+    }
+  }
+
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: $thumb-color;
+    cursor: pointer;
+    box-shadow: $shadow-sm;
+    transition: transform $transition-fast, background-color $transition-fast;
+
+    &:hover {
+      transform: scale(1.25);
+      background-color: $hover-color;
+    }
+  }
+}
+
+// Индикатор текущей единицы измерения
+@mixin unit-badge($bg-color: $color-primary-light, $text-color: $color-primary) {
+  font-family: $font-code;
+  font-weight: 700;
+  color: $text-color;
+  background-color: $bg-color;
+  padding: 2px 6px;
+  border-radius: $radius-sm;
+  font-size: 0.8rem;
+}
+
+// Сетка карточек сравнения (2 колонки -> 1 колонка на телефоне)
+@mixin comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin: 1.5rem 0 2rem;
+
+  @include phone {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+// Единая карточка теории/сравнения
+@mixin surface-card {
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  padding: 1.25rem 1.5rem;
+  box-shadow: $shadow-sm;
+  box-sizing: border-box;
+
+  h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.5rem;
+    color: $color-gray-900;
+  }
+
+  p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: $color-gray-700;
+    margin-bottom: 0;
+  }
+}
+
+// Единая панель вкладок
+@mixin tabs-bar {
+  display: flex;
+  gap: 0.35rem;
+  padding: 4px;
+  background-color: $color-gray-100;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $color-gray-600;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: $radius-sm;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast;
+
+    &:hover:not(.active) {
+      color: $color-gray-900;
+      background-color: color-mix(in srgb, #{$color-surface} 60%, transparent);
+    }
+
+    &.active {
+      background-color: $color-surface;
+      color: $color-primary;
+      border-color: $color-gray-200;
+      box-shadow: $shadow-sm;
+    }
+  }
+}

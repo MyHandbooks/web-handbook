@@ -1,0 +1,107 @@
+@use "../../../../styles/variables" as *;
+@use "../../../../styles/shared" as *;
+
+@include topic-layout;
+
+.transition-stage {
+  width: 100%;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  box-sizing: border-box;
+  background-color: $color-white;
+  border: 1px dashed $color-gray-300;
+  border-radius: $radius-md;
+}
+
+.preview-box {
+  width: 190px;
+  min-height: 120px;
+  padding: 1rem 1.25rem;
+  border-radius: $radius-md;
+  background-color: $color-primary;
+  color: var(--surface-page);
+  box-shadow: $shadow-md;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transform: translateX(0) rotate(0deg) scale(1);
+  transition:
+    transform var(--dur, 300ms) var(--timing, ease),
+    box-shadow var(--dur, 300ms) var(--timing, ease);
+
+  &:hover,
+  &.is-transformed {
+    transform: translateX(var(--tx, 0px)) rotate(var(--rot, 0deg)) scale(var(--scale, 1))
+      skewX(var(--skew, 0deg));
+    box-shadow: $shadow-lg;
+  }
+}
+
+.preview-title {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.preview-hint {
+  font-size: 0.78rem;
+  opacity: 0.9;
+  line-height: 1.35;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-block: 1.5rem;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comparison-card {
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  padding: 1.25rem;
+
+  h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.75rem;
+    color: $color-primary;
+  }
+
+  &.accent-card h3 {
+    color: $color-success;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: $color-gray-700;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+}
+
+.code-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}

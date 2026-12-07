@@ -1,0 +1,40 @@
+@use '../../../../styles/variables' as *;
+
+.overview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.overview-filter {
+  flex: 1 1 260px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.9rem;
+  border-radius: $radius-md;
+  border: 1px solid $color-gray-200;
+  background-color: $color-surface;
+  color: $color-gray-900;
+  outline: none;
+
+  &:focus {
+    border-color: $color-primary;
+  }
+}
+
+.overview-start-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.65rem 1.15rem;
+  border-radius: $radius-md;
+  background-color: $color-primary;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity $transition-fast;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}

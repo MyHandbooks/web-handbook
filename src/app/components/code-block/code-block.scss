@@ -1,0 +1,130 @@
+@use "../../../styles/variables" as *;
+
+:host {
+  display: block;
+}
+
+.code-block {
+  border: 1px solid var(--code-header-border);
+  border-radius: $radius-md;
+  overflow: hidden;
+  box-shadow: $shadow-sm;
+  margin-bottom: 1.5rem;
+}
+
+.code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--code-header-surface);
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--code-header-border);
+}
+
+.code-block-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--code-header-text);
+  font-family: $font-code;
+  letter-spacing: 0.5px;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--code-copy-text);
+  background-color: var(--code-copy-bg);
+  border: 1px solid var(--code-copy-border);
+  border-radius: $radius-sm;
+  transition: all $transition-fast;
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+    background-color: $color-primary-light;
+  }
+
+  &.copied {
+    color: $color-success;
+    border-color: $color-success;
+    background-color: $color-success-light;
+  }
+
+  .icon {
+    flex-shrink: 0;
+  }
+}
+
+pre {
+  margin-bottom: 0;
+  border-radius: 0;
+  box-shadow: none;
+
+  .code-content {
+    display: block;
+    white-space: pre-wrap;
+    word-break: break-word;
+
+    // ТОКЕНЫ ПОДСВЕТКИ СИНТАКСИСА
+    
+    // Селекторы CSS (.class-name, h3, #id)
+    .token-selector {
+      color: $color-code-selector; 
+      font-weight: 600;
+    }
+
+    // Свойства CSS (color, border, padding)
+    .token-property {
+      color: $color-code-property; 
+    }
+
+    // Значения CSS (solid, dashed, block)
+    .token-value {
+      color: $color-code-value; 
+    }
+
+    // HTML теги (div, p, button)
+    .token-tag {
+      color: $color-code-tag; 
+      font-weight: 600;
+    }
+
+    // HTML атрибуты (class, id, data-type)
+    .token-attr {
+      color: $color-code-property; 
+    }
+
+    // HTML строки в кавычках ("accent", "text-highlight")
+    .token-string {
+      color: $color-code-value; 
+    }
+
+    // Переменные CSS var(--color-primary)
+    .token-variable {
+      color: $color-code-variable; 
+      font-style: italic;
+    }
+
+    // HEX цвета (квадратик превью как в VS Code + читаемый текст)
+    .token-color {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+
+    .token-color-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid $color-gray-400;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+  }
+}

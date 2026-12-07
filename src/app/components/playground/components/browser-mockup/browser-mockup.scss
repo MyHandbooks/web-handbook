@@ -1,0 +1,164 @@
+@use "../../../../../styles/variables" as *;
+
+// Управляем отображением самого HTML-тега <app-browser-mockup> в потоке флексбокса
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%; // Фиксируем высоту во весь рост холста!
+  max-width: 100%;
+  flex-shrink: 0; // Запрещаем браузеру принудительно сжимать наш симулятор
+}
+
+.browser-mockup {
+  background-color: $color-white;
+  border: 1px solid var(--header-border);
+  border-radius: $radius-md;
+  box-shadow: $shadow-md;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: width $transition-normal, height $transition-normal;
+  max-width: 100%; // КРИТИЧЕСКИЙ ФИКС: предотвращает горизонтальный вылет на смартфонах
+  box-sizing: border-box;
+
+  // Единая нейтральная рамка окна браузера во всех разделах
+  &.theme-primary,
+  &.theme-accent,
+  &.theme-success,
+  &.theme-warning,
+  &.theme-teal,
+  &.theme-neutral {
+    border-color: var(--header-border);
+  }
+}
+
+.browser-header {
+  background-color: var(--header-surface);
+  border-bottom: 1px solid var(--header-border);
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  gap: 1rem;
+  user-select: none;
+}
+
+.window-controls {
+  display: flex;
+  gap: 0.35rem;
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+
+    &.dot-red { background-color: $color-danger; }
+    &.dot-yellow { background-color: $color-warning; }
+    &.dot-green { background-color: $color-success; }
+  }
+}
+
+.address-bar {
+  flex-grow: 1;
+  background-color: $color-white;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-sm;
+  font-family: $font-code;
+  font-size: 0.675rem;
+  color: $color-gray-600;
+  text-align: center;
+  padding: 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-body {
+  flex-grow: 1;
+  background-color: $color-gray-50;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto; // Добавляем умный внутренний скролл, чтобы контент прокручивался как на реальных сайтах!
+  
+  // Стилизация аккуратной полосы прокрутки для браузеров на движке Webkit
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: $color-gray-300;
+    border-radius: $radius-sm;
+    &:hover {
+      background-color: $color-gray-400;
+    }
+  }
+
+  &.surface-light {
+    --surface-page: #ffffff;
+    --surface-elevated: #ffffff;
+    --gray-50: #f5f5f5;
+    --gray-100: #ebebeb;
+    --gray-200: #d6d6d6;
+    --gray-300: #bdbdbd;
+    --gray-400: #999999;
+    --gray-600: #525252;
+    --gray-700: #333333;
+    --gray-900: #171717;
+    --primary-light: #eff6ff;
+    --primary-100: #dbeafe;
+    --primary: #2563eb;
+    --primary-dark: #1e3a8a;
+    background-color: #f5f5f5;
+    color: #171717;
+  }
+
+  &.surface-dark {
+    --surface-page: #1f1f1f;
+    --surface-elevated: #252526;
+    --gray-50: #181818;
+    --gray-100: #2a2d2e;
+    --gray-200: #333333;
+    --gray-300: #454545;
+    --gray-400: #5a5a5a;
+    --gray-600: #9d9d9d;
+    --gray-700: #cccccc;
+    --gray-900: #ffffff;
+    --primary-light: rgba(55, 148, 255, 0.16);
+    --primary-100: rgba(55, 148, 255, 0.28);
+    --primary: #3794ff;
+    --primary-dark: #9cdcfe;
+    background-color: #1f1f1f;
+    color: #cccccc;
+  }
+
+  &.surface-checker {
+    background-color: #ffffff;
+    background-image:
+      linear-gradient(45deg, #e9ecef 25%, transparent 25%),
+      linear-gradient(-45deg, #e9ecef 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e9ecef 75%),
+      linear-gradient(-45deg, transparent 75%, #e9ecef 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+}
+
+.surface-btn {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: $color-gray-600;
+  background-color: $color-white;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: color $transition-fast, border-color $transition-fast;
+
+  &:hover {
+    color: $color-gray-900;
+    border-color: $color-gray-300;
+  }
+}

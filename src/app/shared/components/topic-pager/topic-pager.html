@@ -1,0 +1,19 @@
+@if (prev() || next()) {
+  <nav class="topic-pager" aria-label="Навигация">
+    @if (prev(); as p) {
+      <a [routerLink]="['/' + p.route]" class="pager-card pager-prev" [title]="p.title">
+        <span class="pager-arrow" aria-hidden="true">&#8592;</span>
+        <span class="pager-label">{{ useTitles() ? p.title : prevLabel() }}</span>
+      </a>
+    } @else {
+      <span></span>
+    }
+
+    @if (next(); as n) {
+      <a [routerLink]="['/' + n.route]" class="pager-card pager-next" [title]="n.title">
+        <span class="pager-label">{{ useTitles() ? n.title : nextLabel() }}</span>
+        <span class="pager-arrow" aria-hidden="true">&#8594;</span>
+      </a>
+    }
+  </nav>
+}

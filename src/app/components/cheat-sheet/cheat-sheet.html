@@ -1,0 +1,33 @@
+<section class="cheat-sheet" aria-label="Быстрая шпаргалка">
+  <div class="cheat-sheet-header">
+    <h2 class="cheat-sheet-title">{{ title() }}</h2>
+    <span class="cheat-sheet-count">{{ items().length }} шт.</span>
+  </div>
+
+  <div class="cheat-sheet-list">
+    @for (item of items(); track item.property) {
+      <div class="cheat-sheet-row">
+        <div class="cheat-sheet-prop">
+          <code>{{ item.property }}</code>
+        </div>
+        <div class="cheat-sheet-values">
+          <code>{{ item.values }}</code>
+        </div>
+        <div class="cheat-sheet-desc">{{ item.description }}</div>
+        <div class="cheat-sheet-action">
+          @if (item.example) {
+            <button
+              type="button"
+              class="copy-snippet-btn"
+              [class.copied]="copiedKey() === item.property"
+              (click)="copySnippet(item)"
+              [title]="'Скопировать: ' + item.example"
+            >
+              {{ copiedKey() === item.property ? 'Скопировано' : 'Копировать' }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,115 @@
+@use "../../../../styles/variables" as *;
+
+// Стенд: Анатомия правила
+.anatomy-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background-color: var(--code-surface);
+  color: var(--code-surface-text);
+  padding: 1.5rem;
+  border-radius: $radius-md;
+  border: 1px solid $color-gray-200;
+  font-family: $font-code;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: $shadow-sm;
+
+  .anatomy-part {
+    padding: 2px 8px;
+    border-radius: $radius-sm;
+    font-weight: 700;
+
+    &.selector {
+      background-color: $color-success-light;
+      color: $color-success-dark;
+      border: 1px solid $color-success-100;
+    }
+
+    &.property {
+      background-color: $color-primary-light;
+      color: $color-primary-dark;
+      border: 1px solid $color-primary-100;
+    }
+
+    &.value {
+      background-color: $color-warning-light;
+      color: $color-warning-deep;
+      border: 1px solid $color-warning-100;
+    }
+  }
+
+  .anatomy-brace {
+    color: $color-gray-500;
+  }
+}
+
+.anatomy-legend {
+  background-color: $color-gray-50;
+  padding: 1.25rem;
+  border-radius: $radius-md;
+  border: 1px solid $color-gray-200;
+  margin-bottom: 1.5rem;
+
+  p {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Табы управления (Способы подключения)
+.tabs-control {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid $color-gray-200;
+  padding-bottom: 0.5rem;
+
+  button {
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: $color-gray-600;
+    border-radius: $radius-sm;
+    transition: background-color $transition-fast, color $transition-fast;
+
+    &:hover {
+      background-color: $color-gray-100;
+      color: $color-gray-900;
+    }
+
+    &.active {
+      background-color: $color-primary-light;
+      color: $color-primary;
+    }
+  }
+}
+
+.tab-content {
+  margin-bottom: 1.5rem;
+}
+
+// ==========================================================================
+// ИНТЕРАКТИВНЫЙ БОКС ПЕСОЧНИЦЫ (Контент внутри preview-слота Playground)
+// ==========================================================================
+.preview-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  font-family: $font-main;
+  font-weight: 700;
+  font-size: 1.25rem;
+  box-shadow: $shadow-md;
+  transition: background-color $transition-normal, border-radius $transition-normal, padding $transition-normal;
+
+  .preview-text {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+}

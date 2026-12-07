@@ -1,0 +1,15 @@
+@if (isLoading()) {
+  <div class="topic-container article-state">
+    <div class="article-loading">Загрузка материала...</div>
+  </div>
+} @else if (errorMessage(); as err) {
+  <div class="topic-container article-state">
+    <div class="article-error">{{ err }}</div>
+  </div>
+} @else {
+  <article
+    class="topic-container markdown-article"
+    [innerHTML]="trustedHtml()"
+    (click)="onContentClick($event)"
+  ></article>
+}

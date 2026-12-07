@@ -1,0 +1,109 @@
+@use "../../../../styles/variables" as *;
+@use "../../../../styles/shared" as *;
+
+.logical-preview-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 1.25rem;
+}
+
+.logical-card {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  padding-block: 16px;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  border-inline-start: 4px solid $color-primary;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+  transition: padding-inline $transition-fast;
+}
+
+.logical-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 0.75rem;
+}
+
+.direction-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: $radius-sm;
+  background-color: $color-primary-light;
+  color: $color-primary-dark;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.inset-pill {
+  font-family: $font-code;
+  font-size: 0.7rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: $radius-sm;
+  background-color: $color-gray-100;
+  color: $color-gray-700;
+}
+
+.logical-card-note {
+  margin: 0 0 0.9rem;
+  margin-inline-start: 8px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: $color-gray-700;
+}
+
+.media-frame {
+  width: 100%;
+  max-height: 220px;
+  border-radius: $radius-sm;
+  overflow: hidden;
+  border: 1px solid $color-gray-200;
+  background-color: $color-gray-100;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin: 1.5rem 0 2rem;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comparison-card {
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  padding: 1.25rem;
+
+  h3 {
+    margin: 0 0 0.85rem;
+    font-size: 1.05rem;
+    color: $color-primary;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    li {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: $color-gray-700;
+    }
+  }
+}

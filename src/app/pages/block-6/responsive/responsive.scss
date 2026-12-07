@@ -1,0 +1,102 @@
+@use '../../../../styles/variables' as *;
+
+.responsive-preview-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.status-pill {
+  font-family: $font-code;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $color-primary-dark;
+  background-color: $color-primary-light;
+  border: 1px solid $color-primary-100;
+  border-radius: $radius-sm;
+  padding: 0.25rem 0.6rem;
+}
+
+.card-host.use-container {
+  container-type: inline-size;
+  container-name: card;
+}
+
+.resp-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  padding: 1rem;
+  box-shadow: $shadow-sm;
+}
+
+.card-media {
+  min-height: 96px;
+  border-radius: $radius-sm;
+  background: linear-gradient(135deg, $color-primary-light, $color-accent-light);
+  border: 1px solid $color-primary-100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-code;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: $color-primary-dark;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  h3 {
+    margin: 0;
+    font-size: clamp(1rem, 4cqi, 1.35rem);
+    color: $color-gray-900;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: $color-gray-700;
+  }
+}
+
+.card-meta {
+  font-family: $font-code;
+  font-size: 0.75rem;
+  color: $color-gray-600;
+}
+
+@container card (width >= 420px) {
+  .resp-card {
+    grid-template-columns: 140px 1fr;
+    align-items: center;
+  }
+
+  .card-media {
+    min-height: 112px;
+  }
+}
+
+@media (width >= 768px) {
+  .card-host.use-media .resp-card {
+    grid-template-columns: 140px 1fr;
+    align-items: center;
+  }
+
+  .card-host.use-media .card-media {
+    min-height: 112px;
+  }
+}

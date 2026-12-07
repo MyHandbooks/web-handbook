@@ -1,0 +1,130 @@
+<div class="topic-container">
+
+  <header class="topic-header">
+    <h1>15. Логические свойства и медиа-контейнеры</h1>
+    <p class="lead">
+      Современный CSS мыслит осями потока (<code>inline</code> и <code>block</code>) вместо жестких сторон света,
+      а пропорции изображений и видео задаются напрямую через <code>aspect-ratio</code> и <code>object-fit</code>
+      без старых хаков с <code>padding-top</code> и <code>float</code>.
+    </p>
+  </header>
+
+  <app-cheat-sheet [items]="cheatSheetItems"></app-cheat-sheet>
+
+  <section class="topic-section">
+    <app-playground
+      [code]="code()"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="reset()"
+      theme="primary"
+    >
+      <div controls>
+        <div class="panel-section-title">Направление и логические отступы</div>
+
+        <app-playground-toggle
+          label="dir (направление текста)"
+          [options]="dirOptions"
+          [(value)]="dir"
+        ></app-playground-toggle>
+
+        <app-playground-slider
+          label="padding-inline"
+          [min]="0"
+          [max]="40"
+          [(value)]="paddingInline"
+        ></app-playground-slider>
+
+        <div class="panel-section-title">Медиа-контейнер</div>
+
+        <app-playground-toggle
+          label="aspect-ratio"
+          [options]="aspectRatioOptions"
+          [(value)]="aspectRatio"
+        ></app-playground-toggle>
+
+        <app-playground-toggle
+          label="object-fit"
+          [options]="objectFitOptions"
+          [(value)]="objectFit"
+        ></app-playground-toggle>
+      </div>
+
+      <div preview class="logical-preview-stage">
+        <article
+          class="logical-card"
+          [attr.dir]="dir()"
+          [style.padding-inline.px]="paddingInline()"
+        >
+          <header class="logical-card-header">
+            <span class="direction-badge">{{ dir().toUpperCase() }}</span>
+            <span class="inset-pill">inset-inline-end</span>
+          </header>
+
+          <p class="logical-card-note">
+            Граница <code>border-inline-start</code> и отступ <code>margin-inline-start</code> автоматически переходят на другую сторону при смене <code>dir</code>.
+          </p>
+
+          <div class="media-frame" [style.aspect-ratio]="aspectRatio()">
+            <img
+              [src]="mediaPlaceholderSrc"
+              alt="Демонстрация aspect-ratio и object-fit"
+              [style.object-fit]="objectFit()"
+            />
+          </div>
+        </article>
+      </div>
+    </app-playground>
+  </section>
+
+  <section class="topic-section">
+    <h2>Логические свойства против физических</h2>
+    <p>
+      Физические свойства (<code>left</code>, <code>right</code>, <code>top</code>, <code>bottom</code>) привязаны к экрану.
+      Логические свойства привязаны к направлению текста: ось <code>inline</code> идет вдоль строки, а ось <code>block</code> — перпендикулярно ей (по направлению потока блоков).
+    </p>
+
+    <div class="comparison-grid">
+      <article class="comparison-card">
+        <h3>Физические свойства</h3>
+        <ul>
+          <li><code>margin-left</code> / <code>margin-right</code> — всегда слева и справа.</li>
+          <li><code>padding-top</code> / <code>padding-bottom</code> — всегда сверху и снизу.</li>
+          <li><code>left: 12px</code> / <code>right: 12px</code> — требуют дублирования правил для RTL-языков.</li>
+          <li><code>width</code> / <code>height</code> — фиксированные горизонталь и вертикаль.</li>
+        </ul>
+      </article>
+
+      <article class="comparison-card">
+        <h3>Логические свойства</h3>
+        <ul>
+          <li><code>margin-inline-start</code> / <code>margin-inline-end</code> — адаптируются под LTR и RTL.</li>
+          <li><code>padding-block</code> — сокращение для обоих блочных отступов (<code>block-start</code> и <code>block-end</code>).</li>
+          <li><code>inset-inline-start</code> / <code>inset-inline-end</code> — позиционирование относительно начала/конца строки.</li>
+          <li><code>inline-size</code> / <code>block-size</code> — размер вдоль и поперек потока текста.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="topic-section">
+    <h2>Почему aspect-ratio и object-fit заменили старые приемы</h2>
+    <p>
+      Раньше для сохранения пропорций видео или карточек приходилось использовать процентный <code>padding-top</code> (проценты в padding всегда считаются от ширины родителя), а для выравнивания картинок и колонок применяли <code>float</code> с костылями вроде <code>clearfix</code>.
+    </p>
+
+    <app-code-block
+      [code]="legacyComparisonCode"
+      language="css"
+      title="Эволюция: от padding-top хака к aspect-ratio"
+    ></app-code-block>
+
+    <app-info-block type="note" title="Роль float в современном CSS">
+      Использовать <code>float</code> для построения сеток и колонок больше не нужно — с этим надежнее справляются Flexbox и Grid.
+      Единственный актуальный сценарий для <code>float: inline-start</code> или <code>float: inline-end</code> сегодня — классическое журнальное обтекание изображения текстом.
+    </app-info-block>
+  </section>
+
+</div>

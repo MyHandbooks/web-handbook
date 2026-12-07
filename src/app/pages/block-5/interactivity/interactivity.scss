@@ -1,0 +1,128 @@
+@use "../../../../styles/variables" as *;
+@use "../../../../styles/shared" as *;
+
+.interactivity-preview-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 1.25rem;
+}
+
+.interactive-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 1.25rem;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.demo-button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid $color-primary;
+  border-radius: $radius-sm;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: inherit;
+  transition: background-color $transition-fast;
+
+  &:hover {
+    background-color: $color-primary-hover;
+  }
+}
+
+.click-counter {
+  font-family: $font-code;
+  font-size: 0.8rem;
+  color: $color-gray-700;
+  background-color: $color-gray-100;
+  padding: 0.25rem 0.6rem;
+  border-radius: $radius-sm;
+}
+
+.selectable-sample {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: $radius-sm;
+  background-color: $color-gray-50;
+  border: 1px dashed $color-gray-300;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: $color-gray-700;
+}
+
+.native-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 0.25rem;
+}
+
+.native-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: $color-gray-800;
+  cursor: inherit;
+
+  &.range-control {
+    flex: 1 1 140px;
+
+    input[type="range"] {
+      width: 100%;
+    }
+  }
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin: 1.5rem 0 2rem;
+
+  @include tablet {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comparison-card {
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  padding: 1.25rem;
+
+  h3 {
+    margin: 0 0 0.85rem;
+    font-size: 1.05rem;
+    color: $color-primary;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    li {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: $color-gray-700;
+    }
+  }
+}

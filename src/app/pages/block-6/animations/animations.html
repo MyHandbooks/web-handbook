@@ -1,0 +1,116 @@
+<div class="topic-container">
+  <header class="topic-header">
+    <h1>20. Анимации (@keyframes, animation)</h1>
+    <p class="lead">
+      В отличие от переходов <code>transition</code>, которые срабатывают только при смене
+      состояния, правило <code>@keyframes</code> и свойство <code>animation</code> позволяют
+      запускать многошаговые и зацикленные сценарии автоматически.
+    </p>
+  </header>
+
+  <section class="topic-section">
+    <app-cheat-sheet
+      title="Шпаргалка по @keyframes и animation"
+      [items]="cheatSheetItems"
+    ></app-cheat-sheet>
+  </section>
+
+  <section class="topic-section">
+    <app-playground
+      [code]="code()"
+      theme="accent"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="resetPlayground()"
+    >
+      <div controls>
+        <div class="panel-section-title">Ключевые кадры</div>
+
+        <app-playground-toggle
+          label="Анимация (@keyframes)"
+          [options]="animOptions"
+          [(value)]="presetAnim"
+        ></app-playground-toggle>
+
+        <div class="panel-section-title">Тайминг и управление</div>
+
+        <app-playground-slider
+          label="Длительность (duration)"
+          [min]="0.5"
+          [max]="4"
+          [customUnits]="['s']"
+          [(unit)]="durationUnit"
+          [(value)]="duration"
+        ></app-playground-slider>
+
+        <app-playground-toggle
+          label="Направление (direction)"
+          [options]="directionOptions"
+          [(value)]="direction"
+        ></app-playground-toggle>
+
+        <app-playground-toggle
+          label="Состояние (play-state)"
+          [options]="playStateOptions"
+          [(value)]="playState"
+        ></app-playground-toggle>
+      </div>
+
+      <div preview class="animation-stage">
+        <div
+          class="animated-box"
+          [ngClass]="'anim-' + presetAnim()"
+          [ngStyle]="previewVars()"
+        >
+          <span class="anim-label">{{ presetAnim() }}</span>
+          <span class="anim-status">{{ playState() }}</span>
+        </div>
+      </div>
+    </app-playground>
+  </section>
+
+  <section class="topic-section theory-section">
+    <h2>Ключевые принципы CSS-анимаций</h2>
+    <p>
+      Анимация состоит из двух частей: описания сценария через <code>@keyframes</code> и
+      привязки этого сценария к селектору через свойства семейства <code>animation-*</code>.
+    </p>
+
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <h3>animation-fill-mode: forwards</h3>
+        <ul>
+          <li>По умолчанию после окончания анимации элемент возвращается к исходным стилям.</li>
+          <li>Значение <code>forwards</code> фиксирует стили последнего кадра (100% или 0% при reverse).</li>
+          <li>Полезно для одноразовых появлений блоков при загрузке страницы.</li>
+        </ul>
+      </div>
+
+      <div class="comparison-card accent-card">
+        <h3>direction: alternate и play-state</h3>
+        <ul>
+          <li><code>alternate</code> запускает нечётные циклы вперёд, а чётные — назад, убирая резкий скачок.</li>
+          <li><code>animation-play-state: paused</code> замораживает прогресс на текущем кадре.</li>
+          <li>Можно удобно приостанавливать сложную анимацию при наведении <code>:hover</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <app-info-block type="tip" title="Доступность и prefers-reduced-motion">
+      <p>
+        Некоторым пользователям движение на экране доставляет физический дискомфорт (вестибулярная
+        чувствительность). Всегда оборачивайте декоративные анимации в медиа-запрос
+        <code>@media (prefers-reduced-motion: reduce)</code>, чтобы уважать системные настройки
+        пользователя.
+      </p>
+    </app-info-block>
+
+    <app-code-block
+      [code]="reducedMotionCode"
+      language="css"
+      title="Учёт prefers-reduced-motion"
+    ></app-code-block>
+  </section>
+</div>

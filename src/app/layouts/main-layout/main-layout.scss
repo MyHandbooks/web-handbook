@@ -1,0 +1,491 @@
+@use "../../../styles/variables" as *;
+
+.layout-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: $color-white;
+  position: relative;
+}
+
+// Мобильный полупрозрачный оверлей с размытием
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--overlay-bg);
+  backdrop-filter: blur(2px);
+  z-index: 900;
+  animation: fadeIn $transition-fast;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+// Мобильная верхняя панель (sticky, чтобы бургер не перекрывал текст при скролле)
+.mobile-topbar {
+  display: none;
+
+  @media (max-width: 768px) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: sticky;
+    top: -1.25rem;
+    z-index: 800;
+    margin: -1.25rem -1.25rem 1rem;
+    padding: 0.75rem 1.25rem;
+    background-color: $color-gray-50;
+    border-bottom: 1px solid $color-gray-200;
+  }
+}
+
+.mobile-topbar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+// Кнопка-бургер для переключения сайдбара на мобильных
+.mobile-menu-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: $radius-sm;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  box-shadow: $shadow-sm;
+  flex-shrink: 0;
+  transition: all $transition-normal;
+
+  .burger-line {
+    width: 100%;
+    height: 0.18rem;
+    background: $color-gray-800;
+    border-radius: 10px;
+    transition: all $transition-normal;
+    transform-origin: 1px;
+  }
+
+  &.active {
+    border-color: $color-primary;
+    background-color: $color-primary-light;
+
+    .burger-line {
+      background: $color-primary;
+
+      &:first-child {
+        transform: rotate(45deg);
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      &:last-child {
+        transform: rotate(-45deg);
+      }
+    }
+  }
+}
+
+// Скрытие внешней бургер-кнопки при открытом меню для исключения наложений
+.layout-container.menu-open {
+  .mobile-menu-toggle {
+    @media (max-width: 768px) {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.8); // Элегантно уменьшается и исчезает
+    }
+  }
+}
+
+// Сайдбар
+.sidebar {
+  width: 280px;
+  background-color: $color-gray-50;
+  border-right: 1px solid $color-gray-200;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: transform $transition-normal;
+
+  @media (max-width: 768px) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 950;
+    transform: translateX(-100%);
+    box-shadow: $shadow-lg;
+
+    &.open {
+      transform: translateX(0);
+    }
+  }
+
+  .logo-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: $color-gray-900;
+    letter-spacing: -0.5px;
+  }
+
+  .sidebar-close-btn {
+    display: none;
+
+    @media (max-width: 768px) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: $color-gray-600;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.35rem;
+      border-radius: $radius-sm;
+      transition: background-color $transition-fast, color $transition-fast;
+
+      &:hover {
+        background-color: $color-gray-200;
+        color: $color-gray-900;
+      }
+    }
+  }
+
+  .search-box {
+    padding: 0 1.5rem;
+    margin-bottom: 1.5rem;
+
+    .search-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid $color-gray-300;
+      border-radius: $radius-sm;
+      font-size: 0.875rem;
+      background-color: $color-white;
+      color: $color-gray-900;
+      transition: border-color $transition-fast, box-shadow $transition-fast;
+      outline: none;
+
+      &::placeholder {
+        color: $color-gray-600;
+      }
+
+      &:focus {
+        border-color: $color-primary;
+        box-shadow: 0 0 0 3px $color-primary-light;
+      }
+    }
+  }
+
+  .navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0 1rem 0 1.5rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    flex-grow: 1;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: $color-gray-200;
+      border-radius: $radius-sm;
+    }
+
+    .nav-section {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: $color-primary;
+      font-weight: 700;
+      margin-top: 1.4rem;
+      margin-bottom: 0.45rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid $color-gray-200;
+      letter-spacing: 0.6px;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      color: $color-gray-700;
+      border-radius: $radius-sm;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color $transition-fast, color $transition-fast;
+
+      .nav-link-text {
+        min-width: 0;
+      }
+
+      .nav-badge-soon {
+        flex-shrink: 0;
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 0.1rem 0.35rem;
+        border-radius: $radius-sm;
+        background-color: $color-gray-200;
+        color: $color-gray-600;
+      }
+
+      &.planned {
+        opacity: 0.75;
+      }
+
+      &:hover {
+        background-color: $color-gray-100;
+        color: $color-gray-900;
+      }
+
+      &.active {
+        background-color: var(--nav-active-bg);
+        color: var(--nav-active-text);
+        box-shadow: inset 3px 0 0 $color-primary;
+        font-weight: 600;
+        opacity: 1;
+      }
+    }
+
+    .search-empty {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: $color-gray-600;
+      font-size: 0.875rem;
+      font-style: italic;
+    }
+  }
+}
+
+// Контентная зона
+.content-area {
+  flex-grow: 1;
+  padding: 2.5rem;
+  overflow-y: auto;
+  background-color: $color-white;
+
+  @media (max-width: 768px) {
+    padding: 1.25rem;
+  }
+}
+
+.topic-pager {
+  max-width: 1100px;
+  margin: 2.5rem auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  .pager-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid $color-gray-200;
+    border-radius: $radius-md;
+    background-color: $color-gray-50;
+    color: $color-gray-800;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: $shadow-sm;
+    transition: border-color $transition-fast, background-color $transition-fast, color $transition-fast;
+
+    &:hover {
+      border-color: $color-primary;
+      background-color: $color-primary-light;
+      color: $color-primary-dark;
+    }
+
+    .pager-arrow {
+      font-size: 1rem;
+      line-height: 1;
+    }
+  }
+}
+
+
+.track-switcher {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 0.2rem;
+  padding: 0.24rem;
+  margin: 0 1.5rem 0.85rem;
+  border-radius: $radius-md;
+  background-color: $color-gray-100;
+  border: 1px solid $color-gray-200;
+
+  .track-btn {
+    border: none;
+    background: transparent;
+    color: $color-gray-600;
+    font-size: 0.71rem;
+    font-weight: 600;
+    padding: 0.4rem 0.2rem;
+    border-radius: $radius-sm;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color $transition-fast, color $transition-fast, box-shadow $transition-fast;
+
+    &:hover {
+      color: $color-gray-900;
+    }
+
+    &.active {
+      background-color: var(--nav-active-bg);
+      color: var(--nav-active-text);
+      box-shadow: $shadow-sm;
+    }
+  }
+}
+
+.sidebar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 1.5rem 1rem;
+}
+
+.sidebar-control-link,
+.sidebar-control-btn {
+  flex: 1;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.45rem 0.6rem;
+  border-radius: $radius-sm;
+  border: 1px solid $color-gray-200;
+  background-color: $color-surface;
+  color: $color-gray-700;
+  cursor: pointer;
+  transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast;
+
+  &:hover {
+    color: $color-gray-900;
+    border-color: $color-gray-300;
+  }
+
+  &.active {
+    background-color: $color-primary-light;
+    color: $color-primary;
+    border-color: $color-primary;
+  }
+}
+
+.nav-group {
+  margin-bottom: 0.65rem;
+
+  &.collapsed .nav-section-chevron {
+    transform: rotate(-90deg);
+  }
+}
+
+.nav-section-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.45rem;
+  margin-top: 0.25rem;
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $color-gray-500;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color $transition-fast, color $transition-fast;
+
+  &:hover {
+    background-color: $color-gray-100;
+    color: $color-gray-900;
+  }
+}
+
+.nav-section-title {
+  line-height: 1.3;
+}
+
+.nav-section-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.nav-section-count {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background-color: $color-gray-100;
+  color: $color-gray-600;
+}
+
+.nav-section-chevron {
+  transition: transform $transition-fast;
+}
+
+.search-hit-link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.search-track-badge {
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.12rem 0.35rem;
+  border-radius: $radius-sm;
+  background-color: $color-primary-light;
+  color: $color-primary;
+}
+
+
+.content-area {
+  display: flex;
+  flex-direction: column;
+
+  app-footer {
+    margin-top: auto;
+    width: 100%;
+    padding-top: 2rem;
+  }
+}

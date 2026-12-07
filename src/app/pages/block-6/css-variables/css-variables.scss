@@ -1,0 +1,77 @@
+@use '../../../../styles/variables' as *;
+
+.vars-preview-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.themed-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  border-left: 5px solid var(--card-accent, #64748b);
+  border-radius: var(--card-radius, 12px);
+  padding: var(--card-pad, 20px);
+  box-shadow: $shadow-md;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  transition: border-radius $transition-fast, padding $transition-fast, border-color $transition-fast;
+
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: $color-gray-900;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: $color-gray-700;
+  }
+}
+
+.themed-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.themed-badge {
+  font-family: $font-code;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--card-accent, #64748b);
+  padding: 0.2rem 0.6rem;
+  border-radius: calc(var(--card-radius, 12px) * 0.5);
+}
+
+.themed-metrics {
+  font-family: $font-code;
+  font-size: 0.75rem;
+  color: $color-gray-600;
+}
+
+.themed-action {
+  align-self: flex-start;
+  border: none;
+  background-color: var(--card-accent, #64748b);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: calc(var(--card-radius, 12px) * 0.65);
+  cursor: pointer;
+  transition: opacity $transition-fast;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}

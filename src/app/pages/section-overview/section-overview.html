@@ -1,0 +1,47 @@
+<div class="topic-container section-overview-container">
+  @if (resolved(); as data) {
+    <header class="topic-header section-header">
+      <div class="section-top-bar">
+        <a [routerLink]="['/' + track()]" class="back-to-track">
+          &#8592; Все разделы {{ trackMeta().label }}
+        </a>
+        <span class="section-count-badge">{{ data.section.items.length }} тем</span>
+      </div>
+
+      <h1>{{ data.section.title }}</h1>
+
+      <app-overview-filter-bar
+        [query]="filterQuery()"
+        placeholder="Фильтр тем в разделе..."
+        [startRoute]="data.section.items[0]?.route ?? null"
+        startLabel="Начать раздел"
+        (queryChange)="filterQuery.set($event)"
+      />
+    </header>
+
+    <div class="section-items-list">
+      @for (item of filteredItems(); track item.route) {
+        <a [routerLink]="['/' + item.route]" class="section-item-card">
+          <span class="section-item-num">{{ item.id }}.</span>
+          <span class="section-item-body">
+            <span class="section-item-title">{{ item.title }}</span>
+            @if (item.subgroup) {
+              <span class="section-item-subgroup">{{ item.subgroup }}</span>
+            }
+          </span>
+          <span class="section-item-arrow" aria-hidden="true">&#8594;</span>
+        </a>
+      } @empty {
+        <div class="section-empty">Темы по вашему запросу не найдены.</div>
+      }
+    </div>
+
+    <app-topic-pager
+      [prev]="data.prev"
+      [next]="data.next"
+      [useTitles]="true"
+    />
+  } @else {
+    <div class="section-empty">Раздел не найден.</div>
+  }
+</div>

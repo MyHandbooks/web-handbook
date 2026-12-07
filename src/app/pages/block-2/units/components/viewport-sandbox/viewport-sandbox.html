@@ -1,0 +1,73 @@
+<div class="sandbox-section">
+  <h3>Интерактивный стенд: % (проценты) против vw (ширины экрана)</h3>
+  <p class="section-desc">
+    Изменяй ползунки <strong>«Ширина вьюпорта»</strong> и <strong>«Ширина родителя»</strong>. 
+    Обрати внимание: элемент шириной <code>50%</code> сжимается при уменьшении родителя, а элемент в <code>50vw</code> остаётся неизменным, так как зависит строго от ширины виртуального экрана!
+  </p>
+
+  <app-playground 
+    [code]="generatedCss()" 
+    theme="accent"
+    [(viewportWidth)]="viewportWidth"
+    [(viewportHeight)]="viewportHeight"
+    [(parentPercent)]="parentPercent"
+    [(parentHeight)]="parentHeight"
+  >
+    <!-- СЛОТ ДЛЯ ПУЛЬТА УПРАВЛЕНИЯ -->
+    <div controls>
+      <div class="panel-section-title">Окружение (Симулятор):</div>
+      
+      <app-playground-slider 
+        label="Ширина вьюпорта (экрана)" 
+        property="viewport-width" 
+        [(value)]="viewportWidth"
+      ></app-playground-slider>
+
+      <app-playground-slider 
+        label="Высота вьюпорта (экрана)" 
+        property="viewport-height" 
+        [(value)]="viewportHeight"
+      ></app-playground-slider>
+
+      <app-playground-slider 
+        label="Ширина родителя (.parent)" 
+        property="parent-width" 
+        [(value)]="parentPercent"
+      ></app-playground-slider>
+
+      <app-playground-slider 
+        label="Высота родителя (.parent)" 
+        property="parent-height" 
+        [(value)]="parentHeight"
+      ></app-playground-slider>
+
+      <div class="panel-section-title">Свойства элемента:</div>
+
+      <app-playground-slider 
+        label="Ширина элемента (width)" 
+        property="width" 
+        [(value)]="targetValue" 
+        [(unit)]="targetUnit"
+      ></app-playground-slider>
+    </div>
+
+    <!-- СЛОТ ДЛЯ ИНТЕРАКТИВНОГО ПРЕВЬЮ -->
+    <div preview class="parent-box" [ngStyle]="parentStyles()">
+      <span class="parent-box-label">Родитель (.parent) [{{ parentPercent() }}% = {{ parentWidthPx() }}px]</span>
+      
+      <!-- Тестируемый элемент -->
+      <div class="target-box" [ngStyle]="targetStyles()">
+        <span class="target-text">Элемент</span>
+        
+        <!-- Информационная панель вычисленного размера -->
+        <div class="metrics-overlay">
+          <div class="metric-line">
+            width: <strong>{{ targetWidthPx() }}px</strong>
+            <span class="formula">({{ targetValue() }}{{ targetUnit() }})</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </app-playground>
+</div>

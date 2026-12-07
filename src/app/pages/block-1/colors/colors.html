@@ -1,0 +1,148 @@
+<div class="topic-container">
+
+  <header class="topic-header">
+    <h1>9. Цвета в CSS (HEX, RGB, HSL, OKLCH)</h1>
+    <p class="lead">От классических шестнадцатеричных HEX-кодов до современных перцептивных моделей и функций смешивания (OKLCH, color-mix, light-dark). Понимание цветовых моделей — ключ к созданию гибких дизайн-систем.</p>
+  </header>
+
+  <section class="topic-section">
+    <app-cheat-sheet
+      title="Шпаргалка по цветам в CSS"
+      [items]="cheatSheetItems"
+    ></app-cheat-sheet>
+  </section>
+
+  <!-- Интерактивная песочница -->
+  <section class="topic-section">
+    <h2>Интерактивная песочница HSL</h2>
+    <p>Модель HSL (Hue, Saturation, Lightness) является интуитивной для подбора оттенков. Настрой параметры цвета ниже и посмотри, как он конвертируется в разные форматы браузером.</p>
+
+    <app-playground
+      [code]="generatedCss()"
+      theme="success"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="resetPlayground()"
+    >
+      
+      <!-- СЛОТ КОНТРОЛЛЕРОВ -->
+      <div controls>
+        <app-playground-toggle 
+          label="Формат вывода CSS" 
+          [(value)]="colorFormat" 
+          [options]="['hsl', 'rgb', 'hex']"
+        ></app-playground-toggle>
+
+        <app-playground-slider 
+          label="Оттенок (Hue) — тон цвета" 
+          [(value)]="hue" 
+          [customUnits]="['deg']"
+          [min]="0"
+          [max]="360"
+        ></app-playground-slider>
+
+        <app-playground-slider 
+          label="Насыщенность (Saturation)" 
+          [(value)]="saturation" 
+          [customUnits]="['%']"
+          [min]="0"
+          [max]="100"
+        ></app-playground-slider>
+
+        <app-playground-slider 
+          label="Яркость (Lightness)" 
+          [(value)]="lightness" 
+          [customUnits]="['%']"
+          [min]="0"
+          [max]="100"
+        ></app-playground-slider>
+
+        <app-playground-slider 
+          label="Прозрачность (Alpha)" 
+          [(value)]="alpha" 
+          [customUnits]="['']"
+          [min]="0"
+          [max]="1"
+        ></app-playground-slider>
+      </div>
+
+      <!-- СЛОТ ИНТЕРАКТИВНОГО ПРЕВЬЮ -->
+      <div preview class="transparency-grid">
+        <div class="color-box" [ngStyle]="targetStyles()">
+          <span 
+            class="color-value" 
+            [class.dark-text]="lightness() > 65 || (alpha() < 0.5 && lightness() > 40)"
+          >
+            {{ finalColor() }}
+          </span>
+        </div>
+      </div>
+
+    </app-playground>
+  </section>
+
+  <!-- Теоретический блок -->
+  <section class="topic-section">
+    <h2>Популярные форматы цвета</h2>
+
+    <app-info-block type="tip" title="Ключевое слово currentColor">
+      <p>Специальное значение <code>currentColor</code> берет текущее значение свойства <code>color</code> (цвет текста) и применяет его к другим свойствам (например, к рамкам, теням или заливке SVG). Это невероятно удобно для создания элементов, меняющих цвет при наведении (<code>:hover</code>) без дублирования кода.</p>
+    </app-info-block>
+
+    <div class="color-formats-list">
+      <!-- HEX -->
+      <div class="format-card">
+        <h3>HEX (Шестнадцатеричный код)</h3>
+        <p>Самый старый и распространенный формат. Начинается с решетки (<code>#</code>), за которой следуют три пары символов (от 00 до FF), обозначающие интенсивность красного (R), зеленого (G) и синего (B) каналов.</p>
+        <code>color: #1c7ed6;</code>
+        <p class="format-note">Современные браузеры также поддерживают 8-значный HEX, где последние два символа отвечают за прозрачность (например: <code>#1c7ed680</code> — 50% прозрачности).</p>
+      </div>
+
+      <!-- RGB -->
+      <div class="format-card">
+        <h3>RGB / RGBA</h3>
+        <p>Функция <code>rgb(red, green, blue)</code> принимает интенсивность каналов от 0 до 255. Функция <code>rgba()</code> (или просто добавление четвертого параметра в новых стандартах) позволяет указать альфа-канал от 0.0 до 1.0.</p>
+        <code>background-color: rgba(28, 126, 214, 0.5);</code>
+      </div>
+
+      <!-- HSL -->
+      <div class="format-card">
+        <h3>HSL / HSLA</h3>
+        <p>Идеальный выбор для создания тем (Dark/Light mode). Первый параметр — Оттенок (0-360 градусов на цветовом круге), Насыщенность (0-100%) и Яркость (0-100%). Позволяет легко получать более темные или светлые оттенки одного базового цвета простым изменением значения яркости.</p>
+        <code>border-color: hsl(212, 85%, 45%);</code>
+      </div>
+    </div>
+  </section>
+
+  <section class="topic-section">
+    <h2>Современные цветовые возможности CSS</h2>
+    <p>Новые спецификации CSS Color Level 4 и Level 5 решают главные ограничения классических форматов — неравномерную воспринимаемую яркость и необходимость вручную вычислять промежуточные оттенки.</p>
+
+    <div class="color-formats-list">
+      <div class="format-card">
+        <h3>OKLCH — перцептивная равномерность</h3>
+        <p>В отличие от HSL, где жёлтый при <code>L=50%</code> выглядит намного светлее синего, в <code>oklch(L C H)</code> одинаковая светлота <code>L</code> даёт предсказуемый визуальный контраст для любого тона <code>H</code>, а также открывает доступ к широкому цветовому охвату P3.</p>
+        <code>color: oklch(0.62 0.18 250);</code>
+      </div>
+
+      <div class="format-card">
+        <h3>color-mix() — смешивание на лету</h3>
+        <p>Позволяет получать hover-состояния, полупрозрачные подложки и оттенки от CSS-переменной без препроцессоров: достаточно указать цветовое пространство и пропорцию двух цветов.</p>
+        <code>background: color-mix(in oklch, var(--accent) 85%, black);</code>
+      </div>
+
+      <div class="format-card">
+        <h3>light-dark() — адаптация к теме</h3>
+        <p>При заданном <code>color-scheme: light dark;</code> функция <code>light-dark(светлый, тёмный)</code> сама возвращает нужный цвет в зависимости от текущей темы, сокращая объём дублирующихся переменных.</p>
+        <code>color: light-dark(#1a1d21, #f1f3f5);</code>
+      </div>
+    </div>
+
+    <app-info-block type="tip" title="Когда переходить на oklch() и color-mix()">
+      <p>Все три функции (<code>oklch()</code>, <code>color-mix()</code> и <code>light-dark()</code>) поддерживаются современными версиями Chrome, Edge, Safari и Firefox. Используйте <code>oklch()</code> для дизайн-токенов с предсказуемой контрастностью, а <code>color-mix()</code> — для динамических состояний наведения и рамок.</p>
+    </app-info-block>
+  </section>
+
+</div>

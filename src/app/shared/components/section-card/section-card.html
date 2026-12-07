@@ -1,0 +1,25 @@
+<section class="section-card">
+  <div class="section-card-head">
+    <a [routerLink]="['/' + sectionRoute()]" class="section-card-title-link">
+      <h2 class="section-card-title">{{ title() }}</h2>
+    </a>
+    <span class="section-card-count">{{ totalCount() }}</span>
+  </div>
+
+  <div class="section-card-body">
+    <ul class="section-card-list">
+      @for (item of items(); track item.route) {
+        <li>
+          <a [routerLink]="['/' + item.route]" class="section-card-item">
+            <span class="section-card-num">{{ item.id }}.</span>
+            <span class="section-card-item-text">{{ item.title }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <a [routerLink]="['/' + sectionRoute()]" class="section-card-action">
+    <span>Открыть раздел ({{ totalCount() }}) &#8594;</span>
+  </a>
+</section>

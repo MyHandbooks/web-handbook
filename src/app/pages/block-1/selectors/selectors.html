@@ -1,0 +1,326 @@
+<div class="topic-container">
+
+  <header class="topic-header">
+    <h1>2. Селекторы, приоритет, Nesting и :has()</h1>
+    <p class="lead">Селекторы указывают браузеру, к каким элементам применить стили. Нажимай на компактные карточки слева, чтобы запустить интерактивный стенд без лишней прокрутки!</p>
+  </header>
+
+  <app-cheat-sheet [items]="cheatSheetItems" />
+
+  <!-- Интерактивная зона в одну линию -->
+  <section class="topic-section">
+    <div class="sandbox-layout">
+      
+      <!-- Левая колонка: Выбор селектора (компактная колонка карточек) -->
+      <div class="sandbox-column selectors-sidebar">
+        <div class="sandbox-column-header">Выбор селектора:</div>
+        <div class="compact-selectors-list">
+          
+          <!-- Универсальный -->
+          <div 
+            class="selector-card compactclickable" 
+            [class.active]="activeType() === 'universal'"
+            (click)="activeType.set('universal')"
+          >
+            <div class="card-header-row">
+              <span class="selector-badge badge-universal">*</span>
+              <span class="active-indicator">OK</span>
+            </div>
+            <h3>Универсальный</h3>
+            <p>Выбирает все элементы.</p>
+          </div>
+
+          <!-- По тегу -->
+          <div 
+            class="selector-card compactclickable" 
+            [class.active]="activeType() === 'type'"
+            (click)="activeType.set('type')"
+          >
+            <div class="card-header-row">
+              <span class="selector-badge badge-type">p</span>
+              <span class="active-indicator">OK</span>
+            </div>
+            <h3>По тегу</h3>
+            <p>Находит элементы по имени.</p>
+          </div>
+
+          <!-- По классу -->
+          <div 
+            class="selector-card compactclickable" 
+            [class.active]="activeType() === 'class'"
+            (click)="activeType.set('class')"
+          >
+            <div class="card-header-row">
+              <span class="selector-badge badge-class">.text-highlight</span>
+              <span class="active-indicator">OK</span>
+            </div>
+            <h3>По классу</h3>
+            <p>Стилизует по классу.</p>
+          </div>
+
+          <!-- По ID -->
+          <div 
+            class="selector-card compactclickable" 
+            [class.active]="activeType() === 'id'"
+            (click)="activeType.set('id')"
+          >
+            <div class="card-header-row">
+              <span class="selector-badge badge-id">#special-paragraph</span>
+              <span class="active-indicator">OK</span>
+            </div>
+            <h3>По ID</h3>
+            <p>Находит уникальный элемент.</p>
+          </div>
+
+          <!-- По атрибуту -->
+          <div 
+            class="selector-card compactclickable" 
+            [class.active]="activeType() === 'attribute'"
+            (click)="activeType.set('attribute')"
+          >
+            <div class="card-header-row">
+              <span class="selector-badge badge-attr">[data-type="accent"]</span>
+              <span class="active-indicator">OK</span>
+            </div>
+            <h3>По атрибуту</h3>
+            <p>Нацеливается на атрибуты.</p>
+          </div>
+
+          <!-- Группировка -->
+          <div 
+            class="selector-card compactclickable" 
+            [class.active]="activeType() === 'grouping'"
+            (click)="activeType.set('grouping')"
+          >
+            <div class="card-header-row">
+              <span class="selector-badge badge-group">h3, button</span>
+              <span class="active-indicator">OK</span>
+            </div>
+            <h3>Группировка</h3>
+            <p>Объединяет стили.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Центральная колонка: DOM-инспектор в одну строчку (Inline) -->
+      <div class="sandbox-column inspector-column">
+        <div class="sandbox-column-header">Интерактивный DOM-инспектор:</div>
+        
+        <div class="preview-container" [ngClass]="'active-' + activeType()">
+          
+          <!-- Элемент 1: H3 inline -->
+          <div class="dom-item h3-item">
+            <span class="dom-meta">&lt;<span class="tag-name">h3</span>&gt;</span>
+            <span class="dom-content"><h3 class="preview-title">Заголовок секции</h3></span>
+            <span class="dom-meta-closing">&lt;/<span class="tag-name">h3</span>&gt;</span>
+          </div>
+
+          <!-- Элемент 2: Обычный P inline -->
+          <div class="dom-item p-regular-item">
+            <span class="dom-meta">&lt;<span class="tag-name">p</span>&gt;</span>
+            <span class="dom-content"><p class="preview-text">Обычный абзац текста.</p></span>
+            <span class="dom-meta-closing">&lt;/<span class="tag-name">p</span>&gt;</span>
+          </div>
+
+          <!-- Элемент 3: P с классом inline -->
+          <div class="dom-item p-class-item">
+            <span class="dom-meta">
+              &lt;<span class="tag-name">p</span> <span class="attr-name">class</span>="<span class="attr-val">text-highlight</span>"&gt;
+            </span>
+            <span class="dom-content"><p class="preview-text text-highlight">Абзац с классом .text-highlight</p></span>
+            <span class="dom-meta-closing">&lt;/<span class="tag-name">p</span>&gt;</span>
+          </div>
+
+          <!-- Элемент 4: P с ID inline -->
+          <div class="dom-item p-id-item">
+            <span class="dom-meta">
+              &lt;<span class="tag-name">p</span> <span class="attr-name">id</span>="<span class="attr-val">special-paragraph</span>"&gt;
+            </span>
+            <span class="dom-content"><p class="preview-text" id="special-paragraph">Абзац с уникальным ID #special-paragraph</p></span>
+            <span class="dom-meta-closing">&lt;/<span class="tag-name">p</span>&gt;</span>
+          </div>
+
+          <!-- Элемент 5: Button с атрибутом inline -->
+          <div class="dom-item button-item">
+            <span class="dom-meta">
+              &lt;<span class="tag-name">button</span> <span class="attr-name">data-type</span>="<span class="attr-val">accent</span>"&gt;
+            </span>
+            <span class="dom-content"><button class="preview-btn" data-type="accent">Кнопка с атрибутом</button></span>
+            <span class="dom-meta-closing">&lt;/<span class="tag-name">button</span>&gt;</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Правая колонка: Применяемый CSS-код + Динамическая теория -->
+      <div class="sandbox-column code-column">
+        <div class="sandbox-column-header">Правила CSS браузера:</div>
+        <app-code-block 
+          [code]="selectorCssCode()" 
+          language="css" 
+          title="style.css"
+        ></app-code-block>
+
+        <!-- Карточка динамической теории селекторов -->
+        <div class="active-theory-card">
+          <h4 class="theory-title">{{ activeTheory().title }}</h4>
+          
+          <div class="theory-spec">
+            <span class="spec-label">Специфичность (вес):</span>
+            <code class="spec-value">{{ activeTheory().specificity }}</code>
+          </div>
+          
+          <p class="theory-desc">{{ activeTheory().description }}</p>
+          
+          <div class="theory-practice">
+            <span class="practice-label">Рекомендация:</span>
+            <p class="practice-text">{{ activeTheory().bestPractice }}</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Шпаргалка по сложным комбинаторам -->
+  <section class="topic-section theory-section">
+    <h2>Шпаргалка: Сложные селекторы и комбинаторы</h2>
+    <p>Комбинаторы связывают селекторы между собой, описывая точные отношения между ними внутри структуры HTML-страницы.</p>
+
+    <div class="combinators-grid">
+      <div class="combinator-item">
+        <h3>1. Потомок (Пробел) <code>A B</code></h3>
+        <p>Выбирает элемент <code>B</code> на <strong>любом</strong> уровне вложенности внутри родителя <code>A</code>.</p>
+        <pre><code>.card span {{ '{' }} color: red; {{ '}' }}</code></pre>
+        <span class="comment">/* Выберет span даже внутри вложенных блоков */</span>
+      </div>
+
+      <div class="combinator-item">
+        <h3>2. Прямой потомок (Дочерний) <code>A > B</code></h3>
+        <p>Выбирает элемент <code>B</code>, только если он является <strong>непосредственным (первым)</strong> наследником <code>A</code>.</p>
+        <pre><code>.card > span {{ '{' }} color: green; {{ '}' }}</code></pre>
+        <span class="comment">/* Не затронет span, если он обернут в другой тег внутри .card */</span>
+      </div>
+
+      <div class="combinator-item">
+        <h3>3. Соседний селектор <code>A + B</code></h3>
+        <p>Находит элемент <code>B</code>, если он идет <strong>сразу же после</strong> <code>A</code> на одном уровне вложенности.</p>
+        <pre><code>h2 + p {{ '{' }} font-weight: bold; {{ '}' }}</code></pre>
+        <span class="comment">/* Идеально для выделения первого вводного абзаца статьи */</span>
+      </div>
+
+      <div class="combinator-item">
+        <h3>4. Родственный селектор <code>A ~ B</code></h3>
+        <p>Выбирает <strong>все</strong> элементы <code>B</code>, идущие после <code>A</code> на одном уровне, не обязательно вплотную.</p>
+        <pre><code>h2 ~ p {{ '{' }} color: gray; {{ '}' }}</code></pre>
+        <span class="comment">/* Выберет все последующие абзацы в пределах секции */</span>
+      </div>
+    </div>
+
+    <!-- Раздел про нативную вложенность CSS Nesting -->
+    <h2>Нативная вложенность (CSS Nesting)</h2>
+    <p>Начиная с 2023–2024 годов, нативная вложенность поддерживается всеми современными браузерами [2]. Это позволяет писать чистые вложенные правила, группируя стили компонента в одном месте.</p>
+
+    <div class="nesting-example-grid">
+      <div class="nesting-card">
+        <h4>Как писали раньше (Традиционный CSS)</h4>
+        <pre><code>.menu {{ '{' }}
+  background-color: #333;
+{{ '}' }}
+.menu .menu-item {{ '{' }}
+  color: #fff;
+{{ '}' }}
+.menu .menu-item:hover {{ '{' }}
+  color: #ffcc00;
+{{ '}' }}</code></pre>
+      </div>
+
+      <div class="nesting-card success-card">
+        <h4>Как пишем сейчас (Современный CSS Nesting)</h4>
+        <pre><code>.menu {{ '{' }}
+  background-color: #333;
+
+  .menu-item {{ '{' }}
+    color: #fff;
+
+    &:hover {{ '{' }}
+      color: #ffcc00;
+    {{ '}' }}
+  {{ '}' }}
+{{ '}' }}</code></pre>
+      </div>
+    </div>
+
+    <h2>Родительский селектор <code>:has()</code></h2>
+    <p>Псевдокласс <code>:has()</code> позволяет стилизовать родительский элемент в зависимости от его содержимого или состояния дочерних элементов — без единой строки JavaScript.</p>
+
+    <app-code-block language="css" [code]="hasSnippet()" title="parent-selector.css"></app-code-block>
+
+    <app-info-block type="tip" title="Специфичность :has()">
+      <p>Специфичность <code>:has(...)</code> равна специфичности самого тяжёлого селектора внутри его аргументов (аналогично <code>:is()</code>).</p>
+    </app-info-block>
+  </section>
+
+  <!-- Таблица специфичности -->
+  <section class="topic-section theory-section">
+    <h2>Таблица расчета специфичности (приоритета)</h2>
+    <p>Когда к одному элементу применяются разные стили, браузер рассчитывает «вес» (специфичность) каждого селектора. Побеждает правило с наибольшим весом.</p>
+
+    <div class="specificity-table-wrapper">
+      <table class="specificity-table">
+        <thead>
+          <tr>
+            <th>Селектор / Конструкция</th>
+            <th>Пример</th>
+            <th>Очки специфичности (Вес)</th>
+            <th>Приоритет</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-important">
+            <td>Директива <code>!important</code></td>
+            <td><code>color: red !important;</code></td>
+            <td>Перебивает всё (Абсолютный)</td>
+            <td>Высший</td>
+          </tr>
+          <tr>
+            <td>Инлайновые стили (атрибут <code>style</code>)</td>
+            <td><code>&lt;div style="color: red;"&gt;</code></td>
+            <td><code>[1, 0, 0, 0]</code></td>
+            <td>Очень высокий</td>
+          </tr>
+          <tr>
+            <td>Идентификаторы (ID)</td>
+            <td><code>#special-paragraph</code></td>
+            <td><code>[0, 1, 0, 0]</code></td>
+            <td>Высокий</td>
+          </tr>
+          <tr>
+            <td>Классы, псевдоклассы, атрибуты</td>
+            <td><code>.text-highlight</code>, <code>:hover</code>, <code>[type]</code></td>
+            <td><code>[0, 0, 1, 0]</code></td>
+            <td>Средний</td>
+          </tr>
+          <tr>
+            <td>Теги и псевдоэлементы</td>
+            <td><code>p</code>, <code>h3</code>, <code>::before</code></td>
+            <td><code>[0, 0, 0, 1]</code></td>
+            <td>Низкий</td>
+          </tr>
+          <tr>
+            <td>Универсальный селектор / комбинаторы</td>
+            <td><code>*</code>, <code>+</code>, <code>&gt;</code>, <code>~</code></td>
+            <td><code>[0, 0, 0, 0]</code></td>
+            <td>Нулевой</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-info-block type="warning" title="Избегайте войн специфичности">
+      <p>Частая ошибка новичков — использование ID (<code>#header</code>) для стилизации элементов или злоупотребление <code>!important</code>. Из-за этого «вес» селектора становится огромным, и когда вам понадобится изменить цвет кнопки на одной конкретной странице, вам придется писать ещё более сложные селекторы. Стройте верстку преимущественно на <strong>классах (очки 0,0,1,0)</strong> — их вес сбалансирован и предсказуем.</p>
+    </app-info-block>
+  </section>
+
+</div>

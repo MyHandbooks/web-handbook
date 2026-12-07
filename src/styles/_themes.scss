@@ -1,0 +1,182 @@
+// ==========================================================================
+// СИСТЕМА ТЕМ (CSS CUSTOM PROPERTIES)
+// Палитра: VS Code Light Modern (по умолчанию) + VS Code Dark Modern
+// ==========================================================================
+
+:root {
+  color-scheme: light;
+
+  // Светлая тема: разнос поверхностей (сайдбар -> мягкое полотно -> белые карточки)
+  --surface-page: #f3f5f8;
+  --surface-elevated: #ffffff;
+  --gray-50: #eaeef3;
+  --gray-100: #dfe5ed;
+  --gray-200: #cbd5e1;
+  --gray-300: #94a3b8;
+  --gray-400: #64748b;
+  --gray-500: #475569;
+  --gray-600: #334155;
+  --gray-700: #1e293b;
+  --gray-800: #0f172a;
+  --gray-900: #020617;
+
+  // Семантические токены окружения
+  --header-surface: #eaeef3;
+  --header-border: #cbd5e1;
+  --code-surface: #ffffff;
+  --code-surface-text: #0f172a;
+  --code-header-surface: #eaeef3;
+  --code-header-border: #cbd5e1;
+  --code-header-text: #1e293b;
+  --code-copy-bg: #ffffff;
+  --code-copy-text: #1e293b;
+  --code-copy-border: #94a3b8;
+  --code-tag: #800000;
+  --code-selector: #795e26;
+  --code-property: #0451a5;
+  --code-value: #a31515;
+  --code-variable: #0070c1;
+  --metrics-bg: rgba(31, 31, 31, 0.96);
+  --metrics-text: #cccccc;
+  --metrics-strong: #ffffff;
+  --overlay-bg: rgba(0, 0, 0, 0.35);
+
+  // Синий (единый акцент интерфейса)
+  --primary-light: #eff6ff;
+  --primary-100: #dbeafe;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-dark: #1e3a8a;
+  --btn-primary-bg: #2563eb;
+  --nav-active-bg: #dbeafe;
+  --nav-active-text: #1d4ed8;
+
+  // Зеленый (Success / Best-practices)
+  --success-light: #eef7f4;
+  --success-100: #c5e4d9;
+  --success: #16825d;
+  --success-hover: #116648;
+  --success-dark: #0b4631;
+
+  // Оранжевый / Янтарный (Warning)
+  --warning-light: #fdf6e3;
+  --warning-100: #f3dfa2;
+  --warning: #bf8803;
+  --warning-dark: #946600;
+  --warning-deep: #5c3f00;
+
+  // Красный (Danger)
+  --danger-light: #fdf2f2;
+  --danger-100: #f6cbca;
+  --danger: #c5221f;
+  --danger-hover: #a31b18;
+  --danger-dark: #69100e;
+
+  // Фиолетовый (Accent)
+  --accent-light: #f4effa;
+  --accent-100: #dfd0f2;
+  --accent: #6b3fa0;
+  --accent-hover: #563182;
+  --accent-dark: #371e54;
+
+  // Бирюзовый (Teal)
+  --teal-light: #ebf7f7;
+  --teal-100: #bee5e5;
+  --teal: #0b7a75;
+  --teal-hover: #085c58;
+  --teal-dark: #043836;
+
+  // Тени
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  // VS Code Dark Modern
+  --surface-page: #1f1f1f;
+  --surface-elevated: #252526;
+  --gray-50: #181818;
+  --gray-100: #2a2d2e;
+  --gray-200: #333333;
+  --gray-300: #454545;
+  --gray-400: #5a5a5a;
+  --gray-500: #7a7a7a;
+  --gray-600: #9d9d9d;
+  --gray-700: #cccccc;
+  --gray-800: #e1e1e1;
+  --gray-900: #ffffff;
+
+  // Семантические токены окружения
+  --header-surface: #252526;
+  --header-border: #333333;
+  --code-surface: #181818;
+  --code-surface-text: #cccccc;
+  --code-header-surface: #252526;
+  --code-header-border: #333333;
+  --code-header-text: #cccccc;
+  --code-copy-bg: #2d2d2d;
+  --code-copy-text: #e1e1e1;
+  --code-copy-border: #454545;
+  --code-tag: #569cd6;
+  --code-selector: #dcdcaa;
+  --code-property: #9cdcfe;
+  --code-value: #ce9178;
+  --code-variable: #4fc1ff;
+  --metrics-bg: rgba(24, 24, 24, 0.96);
+  --metrics-text: #cccccc;
+  --metrics-strong: #ffffff;
+  --overlay-bg: rgba(0, 0, 0, 0.6);
+
+  // Синий (VS Code Dark Accent)
+  --primary-light: rgba(55, 148, 255, 0.16);
+  --primary-100: rgba(55, 148, 255, 0.28);
+  --primary: #3794ff;
+  --primary-hover: #2563eb;
+  --primary-dark: #9cdcfe;
+  --btn-primary-bg: #2563eb;
+  --nav-active-bg: rgba(55, 148, 255, 0.2);
+  --nav-active-text: #9cdcfe;
+
+  // Зеленый (Success)
+  --success-light: rgba(35, 209, 139, 0.14);
+  --success-100: rgba(35, 209, 139, 0.26);
+  --success: #23d18b;
+  --success-hover: #4ae0a3;
+  --success-dark: #b5f5dc;
+
+  // Оранжевый / Янтарный (Warning)
+  --warning-light: rgba(204, 167, 0, 0.15);
+  --warning-100: rgba(204, 167, 0, 0.28);
+  --warning: #cca700;
+  --warning-dark: #e5c438;
+  --warning-deep: #f8e89e;
+
+  // Красный (Danger)
+  --danger-light: rgba(241, 76, 76, 0.15);
+  --danger-100: rgba(241, 76, 76, 0.28);
+  --danger: #f14c4c;
+  --danger-hover: #f57373;
+  --danger-dark: #fccaca;
+
+  // Фиолетовый (Accent)
+  --accent-light: rgba(177, 128, 215, 0.16);
+  --accent-100: rgba(177, 128, 215, 0.28);
+  --accent: #b180d7;
+  --accent-hover: #c59ee3;
+  --accent-dark: #ebd8fa;
+
+  // Бирюзовый (Teal)
+  --teal-light: rgba(78, 201, 176, 0.14);
+  --teal-100: rgba(78, 201, 176, 0.26);
+  --teal: #4ec9b0;
+  --teal-hover: #73d7c3;
+  --teal-dark: #c5f2e9;
+
+  // Тени
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}

@@ -1,0 +1,124 @@
+<div class="topic-container">
+
+  <header class="topic-header">
+    <h1>6. Блочная модель (box-sizing, margin, padding)</h1>
+    <p class="lead">Каждый элемент в CSS представляется в виде прямоугольного бокса, состоящего из четырех слоев: контента, внутренних отступов (padding), рамки (border) и внешних полей (margin).</p>
+  </header>
+
+  <app-cheat-sheet [items]="cheatSheetItems" />
+
+  <!-- Интерактивная песочница нового поколения -->
+  <section class="topic-section">
+    <h2>Интерактивная песочница</h2>
+    <p>Настраивай значения слоев и переключай свойство <code>box-sizing</code>. На схеме ниже ты увидишь, как меняются реальные физические габариты элемента.</p>
+
+    <app-playground
+      [code]="generatedCss()"
+      theme="primary"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="applyPreset($event)"
+      (reset)="resetPlayground()"
+    >
+      
+      <!-- СЛОТ КОНТРОЛЛЕРОВ -->
+      <div controls>
+        <app-playground-toggle 
+          label="Режим расчета (box-sizing)" 
+          [(value)]="boxSizing" 
+          [options]="['content-box', 'border-box']"
+        ></app-playground-toggle>
+
+        <app-playground-slider 
+          label="Ширина (width)" 
+          property="width" 
+          [(value)]="widthValue" 
+          [(unit)]="widthUnit"
+        ></app-playground-slider>
+
+        <app-playground-slider 
+          label="Высота (height)" 
+          property="height" 
+          [(value)]="heightValue" 
+          [(unit)]="heightUnit"
+        ></app-playground-slider>
+
+        <app-playground-slider 
+          label="Внутренний отступ (padding)" 
+          property="padding" 
+          [(value)]="paddingValue" 
+          [(unit)]="paddingUnit"
+        ></app-playground-slider>
+
+        <app-playground-slider 
+          label="Толщина рамки (border-width)" 
+          property="border-width" 
+          [(value)]="borderWidthValue" 
+          [(unit)]="borderWidthUnit"
+        ></app-playground-slider>
+
+        <app-playground-slider 
+          label="Внешнее поле (margin)" 
+          property="margin" 
+          [(value)]="marginValue" 
+          [(unit)]="marginUnit"
+        ></app-playground-slider>
+
+        <!-- Реальная аналитика размеров прямо на пульте управления -->
+        <div class="math-panel">
+          <div class="math-title">Анализ габаритов элемента:</div>
+          <div class="math-row">
+            <span>Общий физ. размер:</span>
+            <strong class="highlight-total">{{ totalWidth() }}px × {{ totalHeight() }}px</strong>
+          </div>
+          <div class="math-row">
+            <span>Область контента:</span>
+            <strong class="highlight-content">{{ contentWidth() }}px × {{ contentHeight() }}px</strong>
+          </div>
+          <div class="math-formula">
+            @if (boxSizing() === 'content-box') {
+              <span>Физическая ширина = {{ totalWidth() }}px ({{ widthValue() }}{{ widthUnit() }} + 2 × {{ paddingValue() }}{{ paddingUnit() }} + 2 × {{ borderWidthValue() }}{{ borderWidthUnit() }})</span>
+            } @else {
+              <span>Внутренний контент = {{ contentWidth() }}px ({{ widthValue() }}{{ widthUnit() }} - 2 × {{ paddingValue() }}{{ paddingUnit() }} - 2 × {{ borderWidthValue() }}{{ borderWidthUnit() }})</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- СЛОТ ИНТЕРАКТИВНОГО ПРЕВЬЮ -->
+      <div preview class="margin-container" [style.padding]="marginPx() + 'px'">
+        <div class="margin-label-overlay">margin: {{ marginValue() }}{{ marginUnit() }}</div>
+        
+        <div class="box-element" [ngStyle]="boxStyles()">
+          <div class="content-overlay">
+            <span class="box-inner-text">
+              {{ contentWidth() }}px × {{ contentHeight() }}px
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </app-playground>
+  </section>
+
+  <!-- Теоретический блок -->
+  <section class="topic-section">
+    <h2>Понимание Box-Sizing</h2>
+    <p>По умолчанию браузеры используют значение <code>content-box</code>. Это означает, что свойства <code>width</code> и <code>height</code> задают габариты только для области контента, а рамки (border) и внутренние отступы (padding) приплюсовываются сверху, физически увеличивая итоговый размер элемента на странице.</p>
+    
+    <p>Свойство <code>box-sizing: border-box</code> заставляет браузер включать внутренние отступы и рамки в общую ширину и высоту. Если элементу задана ширина 200px, он останется ровно 200px, а размер внутренней области автоматически ужмется.</p>
+
+    <app-info-block type="tip" title="Глобальный сброс box-sizing">
+      <p>В профессиональной верстке хорошим тоном является переопределение box-sizing для всех элементов на странице с помощью универсального селектора:</p>
+      <pre><code>*, *::before, *::after {{ '{' }}
+  box-sizing: border-box;
+{{ '}' }}</code></pre>
+    </app-info-block>
+
+    <app-info-block type="warning" title="Схлопывание внешних отступов (Margin Collapse)">
+      <p>Вертикальные внешние отступы (<code>margin-top</code> и <code>margin-bottom</code>) двух соседних блоков в обычном потоке документа могут схлопываться в один общий отступ. Вместо суммы двух полей применится только один — максимальный из них.</p>
+    </app-info-block>
+  </section>
+
+</div>

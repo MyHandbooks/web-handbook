@@ -1,0 +1,13 @@
+<div class="overview-toolbar">
+  <input
+    type="text"
+    class="overview-filter"
+    [value]="query()"
+    (input)="onInput($event)"
+    [placeholder]="placeholder()"
+    [attr.aria-label]="placeholder()"
+  />
+  @if (startRoute(); as url) {
+    <a [routerLink]="['/' + url]" class="overview-start-btn">{{ startLabel() }}</a>
+  }
+</div>

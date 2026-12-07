@@ -1,0 +1,124 @@
+<div class="topic-container">
+  <header class="topic-header">
+    <h1>21. Адаптивная вёрстка (&#64;media и &#64;container)</h1>
+    <p class="lead">
+      Современный адаптив строится на двух уровнях: медиа-запросы <code>&#64;media</code> отвечают за
+      раскладку всей страницы по размеру окна, а контейнерные запросы <code>&#64;container</code>
+      позволяют компонентам перестраиваться от ширины своего родителя.
+    </p>
+  </header>
+
+  <section class="topic-section">
+    <app-cheat-sheet [items]="cheatSheet"></app-cheat-sheet>
+  </section>
+
+  <section class="topic-section">
+    <app-playground
+      [code]="code()"
+      theme="primary"
+      browserAddress="responsive-demo.local"
+      [(viewportWidth)]="viewportWidth"
+      [presets]="presets"
+      [activePresetId]="activePresetId()"
+      [showReset]="true"
+      (presetSelect)="onPresetSelect($event)"
+      (reset)="onReset()"
+    >
+      <div controls>
+        <div class="panel-section-title">Параметры области просмотра</div>
+        <app-playground-slider
+          label="Ширина контейнера / окна"
+          [min]="280"
+          [max]="650"
+          [value]="viewportWidth() ?? 480"
+          (valueChange)="onWidthChange($event)"
+        ></app-playground-slider>
+
+        <div class="panel-section-title">Стратегия адаптации</div>
+        <app-playground-toggle
+          label="Механизм запроса"
+          [options]="strategyOptions"
+          [value]="strategy()"
+          (valueChange)="onStrategyChange($event)"
+        ></app-playground-toggle>
+
+        <app-info-block type="tip" title="Порог переключения: 420px">
+          Потяните ползунок ширины через отметку <strong>420px</strong>. В режиме
+          <code>container</code> карточка перестраивается в две колонки по ширине обёртки, а в
+          режиме <code>media</code> зависит от ширины окна браузера.
+        </app-info-block>
+      </div>
+
+      <div preview class="responsive-preview-stage">
+        <div class="status-bar">
+          <span class="status-pill">Ширина: {{ viewportWidth() ?? 480 }}px</span>
+          <span class="status-pill">
+            @if (strategy() === 'container') {
+              {{ isWideContainer() ? '&#64;container >= 420px: 2 колонки' : '&#64;container < 420px: 1 колонка' }}
+            } @else {
+              Режим &#64;media (viewport >= 768px)
+            }
+          </span>
+        </div>
+
+        <div
+          class="card-host"
+          [class.use-container]="strategy() === 'container'"
+          [class.use-media]="strategy() === 'media'"
+        >
+          <article class="resp-card">
+            <div class="card-media">
+              <span>16:9</span>
+            </div>
+            <div class="card-body">
+              <h3>Адаптивная карточка</h3>
+              <p>
+                В узком слоте контент идёт вертикальным стеком, а при ширине от 420px медиаблок
+                становится слева.
+              </p>
+              <span class="card-meta">Единица заголовка: 4cqi</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </app-playground>
+  </section>
+
+  <section class="topic-section">
+    <h2>&#64;media против &#64;container</h2>
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <h3>&#64;media (Viewport-based)</h3>
+        <p>
+          Отслеживает размеры окна браузера и пользовательские настройки (<code>prefers-color-scheme</code>,
+          <code>prefers-reduced-motion</code>). Идеален для макро-сетки страницы: сайдбара, шапки,
+          общего числа колонок.
+        </p>
+      </div>
+
+      <div class="comparison-card">
+        <h3>&#64;container (Component-based)</h3>
+        <p>
+          Отслеживает размер ближайшего родителя с <code>container-type: inline-size</code>. Один и
+          тот же компонент карточки может быть узким в боковой панели и широким в основной ленте без
+          дублирования классов.
+        </p>
+      </div>
+    </div>
+
+    <h2>Подход Mobile-First и синтаксис диапазонов</h2>
+    <p>
+      При подходе <strong>Mobile-First</strong> базовые стили пишутся для узкого экрана (одна
+      колонка без лишних перегрузок), а усложнение раскладки добавляется по мере роста ширины.
+      Вместо устаревшего <code>min-width: 768px</code> современный CSS поддерживает математический
+      синтаксис диапазонов <code>&#64;media (width &gt;= 768px)</code> и
+      <code>&#64;container (width &gt;= 420px)</code>.
+    </p>
+
+    <app-info-block type="warning" title="Важно про container-type">
+      Элемент с <code>container-type: inline-size</code> изолирует расчёт ширины от своего
+      содержимого (size containment). Не задавайте <code>container-type: size</code> без явной
+      высоты, иначе блок может схлопнуться по вертикали.
+    </app-info-block>
+  </section>
+</div>

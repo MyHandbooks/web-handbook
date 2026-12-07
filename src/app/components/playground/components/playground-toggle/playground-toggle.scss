@@ -1,0 +1,59 @@
+@use "../../../../../styles/variables" as *;
+@use "../../../../../styles/shared" as *;
+
+:host {
+  display: block;
+}
+
+.control-item {
+  @include control-item;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.control-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $color-gray-700;
+}
+
+// Единый контейнер переключателей
+.toggle-buttons {
+  display: flex;
+  gap: 0.35rem;
+  width: 100%;
+  box-sizing: border-box;
+
+  &.grid-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+  }
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: $radius-sm;
+  color: $color-gray-700;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color $transition-fast, color $transition-fast, border-color $transition-fast;
+
+  &:hover:not(.active) {
+    color: $color-gray-900;
+    background-color: $color-gray-100;
+    border-color: $color-gray-300;
+  }
+
+  &.active {
+    background-color: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+    color: #ffffff;
+  }
+}

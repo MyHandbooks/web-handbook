@@ -1,0 +1,34 @@
+<div class="topic-container overview-container">
+  <header class="topic-header overview-header">
+    <div class="overview-meta">
+      <span class="overview-badge">{{ trackMeta().label }}</span>
+      <span class="overview-stats">
+        {{ sections().length }} разделов · {{ totalTopics() }} тем
+      </span>
+    </div>
+
+    <h1>{{ trackMeta().title }}</h1>
+    <p class="lead">{{ description() }}</p>
+
+    <app-overview-filter-bar
+      [query]="filterQuery()"
+      placeholder="Быстрый фильтр по темам раздела..."
+      [startRoute]="firstRoute()"
+      startLabel="Начать с 1-й темы"
+      (queryChange)="filterQuery.set($event)"
+    />
+  </header>
+
+  <div class="overview-grid">
+    @for (section of filteredSections(); track section.slug) {
+      <app-section-card
+        [title]="section.title"
+        [sectionRoute]="track() + '/section/' + section.slug"
+        [items]="section.matchedItems"
+        [totalCount]="section.totalCount"
+      />
+    } @empty {
+      <div class="overview-empty">По вашему запросу темы в этом треке не найдены.</div>
+    }
+  </div>
+</div>
