@@ -72,14 +72,21 @@
 }
 
 .native-popover {
-  margin: 0.35rem 0 0;
+  margin: auto;
+  inset: 0;
   padding: 0.45rem;
   border: 1px solid $color-gray-200;
   border-radius: $radius-md;
   background-color: $color-surface;
   box-shadow: $shadow-lg;
-  min-width: 190px;
+  min-width: 210px;
   color: $color-gray-900;
+
+  @supports (position-anchor: --a) {
+    .popover-anchor & {
+      margin: 0.35rem 0 0;
+    }
+  }
 
   &:popover-open,
   &.is-fallback-open {
@@ -220,6 +227,8 @@
 }
 
 .native-dialog {
+  margin: auto;
+  inset: 0;
   padding: 0;
   border: 1px solid $color-gray-200;
   border-radius: $radius-lg;

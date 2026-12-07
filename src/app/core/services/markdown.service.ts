@@ -96,6 +96,46 @@ function trimBlankEdgeLines(lines: string[]): string {
   return lines.slice(start, end).join('\n');
 }
 
+function parseSingleBadGoodSection(
+  text: string,
+): { variant: BadGoodVariant; caption: string; code: string } | null {
+  const lines = text.split(/\r?\n/);
+  let markerIndex = -1;
+  let variant: BadGoodVariant | null = null;
+  let caption = '';
+
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim() === '') {
+      continue;
+    }
+    const match = BAD_GOOD_HEADER_PATTERN.exec(lines[i]);
+    if (!match) {
+      return null;
+    }
+    markerIndex = i;
+    variant = match[1] === 'ПЛОХО' ? 'bad' : 'good';
+    caption = extractBadGoodCaption(match[2] ?? '');
+    break;
+  }
+
+  if (markerIndex === -1 || !variant) {
+    return null;
+  }
+
+  for (let i = markerIndex + 1; i < lines.length; i++) {
+    if (BAD_GOOD_HEADER_PATTERN.test(lines[i])) {
+      return null;
+    }
+  }
+
+  const code = trimBlankEdgeLines(lines.slice(markerIndex + 1));
+  if (!code) {
+    return null;
+  }
+
+  return { variant, caption, code };
+}
+
 function parseBadGoodSections(text: string): BadGoodPair | null {
   const lines = text.split(/\r?\n/);
   const markers: Array<{ index: number; variant: BadGoodVariant; caption: string }> = [];
@@ -428,6 +468,16 @@ export class MarkdownService {
           caption: badGood.good.caption,
         });
         return `<div class="bad-good-grid">${badCard}${goodCard}</div>\n`;
+      }
+
+      const singleBadGood = parseSingleBadGoodSection(text);
+      if (singleBadGood) {
+        return renderCodeBlockHtml({
+          text: singleBadGood.code,
+          rawLang,
+          variant: singleBadGood.variant,
+          caption: singleBadGood.caption,
+        });
       }
 
       return renderCodeBlockHtml({ text, rawLang });
