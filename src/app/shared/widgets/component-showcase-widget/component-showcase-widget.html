@@ -1,18 +1,6 @@
 <div class="showcase-card">
   <div class="showcase-header">
     <div class="showcase-tabs" role="tablist" aria-label="Вкладки компонента">
-      @if (hasPreview()) {
-        <button
-          type="button"
-          role="tab"
-          class="showcase-tab"
-          [class.active]="effectiveTab() === 'preview'"
-          [attr.aria-selected]="effectiveTab() === 'preview'"
-          (click)="selectTab('preview')"
-        >
-          Превью
-        </button>
-      }
       @for (file of data().files; track file.tabLabel) {
         <button
           type="button"
@@ -23,6 +11,18 @@
           (click)="selectTab(file.tabLabel)"
         >
           {{ file.tabLabel }}
+        </button>
+      }
+      @if (hasPreview()) {
+        <button
+          type="button"
+          role="tab"
+          class="showcase-tab"
+          [class.active]="effectiveTab() === 'preview'"
+          [attr.aria-selected]="effectiveTab() === 'preview'"
+          (click)="selectTab('preview')"
+        >
+          Превью
         </button>
       }
     </div>

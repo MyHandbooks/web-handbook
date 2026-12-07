@@ -47,13 +47,20 @@ function extractSignalDefaults(tsCode: string): Record<string, string> {
   return map;
 }
 
+function stripControlFlowDirectives(html: string): string {
+  // Remove @if (...), @else if (...), @else, @for (...), @empty, @switch (...), @case (...), @default blocks cleanly
+  let out = html.replace(
+    /@(?:if|else\s+if|for|switch|case)\s*\((?:[^()]*|\([^()]*\))*\)\s*\{/g,
+    '',
+  );
+  out = out.replace(/@(?:else|empty|default)\s*\{/g, '');
+  out = out.replace(/^\s*\}\s*$/gm, '');
+  return out;
+}
+
 function renderAngularTemplatePreview(htmlCode: string, tsCode: string): string {
   const defaults = extractSignalDefaults(tsCode);
-  let out = htmlCode;
-
-  // Strip Angular control flow wrappers (@if, @else, @for, @switch, @case, @empty) cleanly for static preview
-  out = out.replace(/@(if|else\s+if|else|for|switch|case|default|empty)\s*(?:\([^)]*\))?\s*\{/g, '');
-  out = out.replace(/^\s*\}\s*$/gm, '');
+  let out = stripControlFlowDirectives(htmlCode);
 
   // Replace {{ expr }} interpolations with extracted defaults or readable placeholder
   out = out.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, rawExpr: string) => {
@@ -65,12 +72,14 @@ function renderAngularTemplatePreview(htmlCode: string, tsCode: string): string 
     if (defaults[expr] !== undefined) {
       return escapeHtml(defaults[expr]);
     }
-    if (expr.toLowerCase().includes('title')) return 'Заголовок компонента';
-    if (expr.toLowerCase().includes('date') || expr.toLowerCase().includes('updated')) {
-      return '12:30:00';
-    }
-    if (expr.toLowerCase().includes('count')) return '3';
-    if (expr.toLowerCase().includes('id')) return 'session-42';
+    const lower = expr.toLowerCase();
+    if (lower.includes('title')) return 'Заголовок компонента';
+    if (lower.includes('name')) return 'Элемент списка';
+    if (lower.includes('date') || lower.includes('updated')) return '12:30:00';
+    if (lower.includes('count')) return '3';
+    if (lower.includes('error')) return 'Пример сообщения об ошибке';
+    if (lower.includes('success')) return 'Операция выполнена успешно';
+    if (lower.includes('id')) return 'session-42';
     return escapeHtml(expr);
   });
 
@@ -97,7 +106,7 @@ export class ComponentShowcaseWidget {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly themeService = inject(ThemeService);
 
-  protected readonly selectedTab = signal<string>('preview');
+  protected readonly selectedTab = signal<string | null>(null);
   protected readonly copied = signal<boolean>(false);
 
   protected readonly hasPreview = computed(() =>
@@ -106,10 +115,13 @@ export class ComponentShowcaseWidget {
 
   protected readonly effectiveTab = computed(() => {
     const current = this.selectedTab();
-    if (current === 'preview' && !this.hasPreview()) {
-      return this.data().files[0]?.tabLabel ?? 'TS';
+    if (current === 'preview' && this.hasPreview()) {
+      return 'preview';
     }
-    return current;
+    if (current && this.data().files.some((f) => f.tabLabel === current)) {
+      return current;
+    }
+    return this.data().files[0]?.tabLabel ?? 'TS';
   });
 
   protected readonly activeFile = computed<ShowcaseFile | null>(() => {
@@ -170,14 +182,17 @@ export class ComponentShowcaseWidget {
 <style>
   :root { color-scheme: ${isDark ? 'dark' : 'light'}; ${themeVars} }
   * { box-sizing: border-box; }
-  body {
+  html, body {
     margin: 0;
+    min-height: 100%;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+  body {
     padding: 16px;
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     font-size: 14px;
     line-height: 1.5;
-    background: var(--bg);
-    color: var(--text);
   }
   button {
     padding: 6px 12px;
