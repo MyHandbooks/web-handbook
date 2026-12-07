@@ -60,6 +60,143 @@ const LANG_LABELS: Record<string, string> = {
 
 const COLLAPSE_LINE_THRESHOLD = 24;
 
+type BadGoodVariant = 'bad' | 'good';
+
+interface BadGoodSection {
+  caption: string;
+  code: string;
+}
+
+interface BadGoodPair {
+  bad: BadGoodSection;
+  good: BadGoodSection;
+}
+
+const BAD_GOOD_HEADER_PATTERN =
+  /^\s*(?:\/\/|#|\/\*|<!--)\s*(ПЛОХО|ХОРОШО)(?=$|[\s:(\-–—*/])(.*)$/;
+
+function extractBadGoodCaption(rawTail: string): string {
+  let caption = rawTail.replace(/(?:\*\/|-->)\s*$/, '').trim();
+  caption = caption.replace(/^[:\-–—]\s*/, '').trim();
+  if (caption.startsWith('(') && caption.endsWith(')')) {
+    caption = caption.slice(1, -1).trim();
+  }
+  return caption;
+}
+
+function trimBlankEdgeLines(lines: string[]): string {
+  let start = 0;
+  let end = lines.length;
+  while (start < end && lines[start].trim() === '') {
+    start++;
+  }
+  while (end > start && lines[end - 1].trim() === '') {
+    end--;
+  }
+  return lines.slice(start, end).join('\n');
+}
+
+function parseBadGoodSections(text: string): BadGoodPair | null {
+  const lines = text.split(/\r?\n/);
+  const markers: Array<{ index: number; variant: BadGoodVariant; caption: string }> = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const match = BAD_GOOD_HEADER_PATTERN.exec(lines[i]);
+    if (!match) {
+      continue;
+    }
+    markers.push({
+      index: i,
+      variant: match[1] === 'ПЛОХО' ? 'bad' : 'good',
+      caption: extractBadGoodCaption(match[2] ?? ''),
+    });
+  }
+
+  if (markers.length !== 2 || markers[0].variant === markers[1].variant) {
+    return null;
+  }
+
+  // Require no stray code before the first marker so nothing is silently dropped.
+  for (let i = 0; i < markers[0].index; i++) {
+    if (lines[i].trim() !== '') {
+      return null;
+    }
+  }
+
+  const firstCode = trimBlankEdgeLines(lines.slice(markers[0].index + 1, markers[1].index));
+  const secondCode = trimBlankEdgeLines(lines.slice(markers[1].index + 1));
+
+  if (!firstCode || !secondCode) {
+    return null;
+  }
+
+  const firstSection: BadGoodSection = { caption: markers[0].caption, code: firstCode };
+  const secondSection: BadGoodSection = { caption: markers[1].caption, code: secondCode };
+
+  return markers[0].variant === 'bad'
+    ? { bad: firstSection, good: secondSection }
+    : { bad: secondSection, good: firstSection };
+}
+
+function renderCodeBlockHtml(options: {
+  text: string;
+  rawLang: string;
+  variant?: BadGoodVariant;
+  caption?: string;
+}): string {
+  const { text, rawLang, variant, caption } = options;
+  const prismLang = rawLang === 'html' ? 'markup' : rawLang;
+  const badge = LANG_LABELS[rawLang] || rawLang.toUpperCase();
+  const lineCount = text.split(/\r?\n/).length;
+  const isCollapsible = lineCount > COLLAPSE_LINE_THRESHOLD;
+
+  const grammar = Prism.languages[prismLang];
+  const highlightedCode = grammar
+    ? Prism.highlight(text, grammar, prismLang)
+    : escapeHtml(text);
+
+  const collapseButton = isCollapsible
+    ? `<button type="button" class="code-collapse-btn" data-code-toggle aria-expanded="true">Свернуть</button>`
+    : '';
+
+  const variantClass = variant ? ` code-block--${variant}` : '';
+  const variantBadge = variant
+    ? `<span class="bad-good-badge bad-good-badge--${variant}">${variant === 'bad' ? 'Плохо' : 'Хорошо'}</span>`
+    : '';
+  const captionHtml = caption
+    ? `<div class="bad-good-caption">${escapeHtml(caption)}</div>`
+    : '';
+
+  return `
+        <div class="code-block${variantClass}">
+          <div class="code-block-header">
+            <div class="code-block-meta">
+              ${variantBadge}
+              <span class="code-lang-badge">${badge}</span>
+              ${isCollapsible ? `<span class="code-line-count">${lineCount} строк</span>` : ''}
+            </div>
+            <div class="code-block-actions">
+              ${collapseButton}
+              <button
+                type="button"
+                class="copy-btn"
+                data-code-copy
+                aria-label="Скопировать код"
+              >
+                <span class="btn-text">Копировать</span>
+                <svg class="icon" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+                  <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"></path>
+                  <path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          ${captionHtml}
+          <pre class="language-${prismLang}"><code class="language-${prismLang}">${highlightedCode}</code></pre>
+        </div>
+      `;
+}
+
 type CalloutVariant = 'note' | 'tip' | 'warning';
 
 interface CalloutMatch {
@@ -276,46 +413,24 @@ export class MarkdownService {
         }
       }
 
-      const prismLang = rawLang === 'html' ? 'markup' : rawLang;
-      const badge = LANG_LABELS[rawLang] || rawLang.toUpperCase();
-      const lineCount = text.split(/\r?\n/).length;
-      const isCollapsible = lineCount > COLLAPSE_LINE_THRESHOLD;
+      const badGood = parseBadGoodSections(text);
+      if (badGood) {
+        const badCard = renderCodeBlockHtml({
+          text: badGood.bad.code,
+          rawLang,
+          variant: 'bad',
+          caption: badGood.bad.caption,
+        });
+        const goodCard = renderCodeBlockHtml({
+          text: badGood.good.code,
+          rawLang,
+          variant: 'good',
+          caption: badGood.good.caption,
+        });
+        return `<div class="bad-good-grid">${badCard}${goodCard}</div>\n`;
+      }
 
-      const grammar = Prism.languages[prismLang];
-      const highlightedCode = grammar
-        ? Prism.highlight(text, grammar, prismLang)
-        : escapeHtml(text);
-
-      const collapseButton = isCollapsible
-        ? `<button type="button" class="code-collapse-btn" data-code-toggle aria-expanded="true">Свернуть</button>`
-        : '';
-
-      return `
-        <div class="code-block">
-          <div class="code-block-header">
-            <div class="code-block-meta">
-              <span class="code-lang-badge">${badge}</span>
-              ${isCollapsible ? `<span class="code-line-count">${lineCount} строк</span>` : ''}
-            </div>
-            <div class="code-block-actions">
-              ${collapseButton}
-              <button
-                type="button"
-                class="copy-btn"
-                data-code-copy
-                aria-label="Скопировать код"
-              >
-                <span class="btn-text">Копировать</span>
-                <svg class="icon" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
-                  <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25v-7.5z"></path>
-                  <path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25v-7.5zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25h-7.5z"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <pre class="language-${prismLang}"><code class="language-${prismLang}">${highlightedCode}</code></pre>
-        </div>
-      `;
+      return renderCodeBlockHtml({ text, rawLang });
     };
 
     renderer.blockquote = function ({ tokens }) {

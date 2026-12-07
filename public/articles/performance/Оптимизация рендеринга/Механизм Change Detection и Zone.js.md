@@ -139,21 +139,44 @@ export class RealtimeFeed implements OnInit, OnDestroy {
 ### 1. Как Zone.js перехватывает асинхронные события (Физика ранкипатчинга)
 В основе автоматической реактивности Angular лежит библиотека Zone.js. На этапе старта приложения она производит операцию, называемую манкипатчингом (monkey-patching).
 
-```text
-Нативный браузерный API:
-  window.setTimeout = f (вызов напрямую в ОС через Web API)
-
-API, переписанный Zone.js:
-  window.setTimeout = function(callback, delay) {
-    const activeZone = this.currentZone;
-    // Регистрируем макрозадачу в Zone.js
-    activeZone.scheduleTask();
-    
-    nativeSetTimeout(() => {
-      callback(); // Выполняем оригинальный код
-      activeZone.onMicrotaskEmpty(); // Сигнализируем Angular о завершении задачи
-    }, delay);
-  }
+```diagram
+{
+  "title": "Перехват асинхронной задачи в Zone.js (Monkey-patching)",
+  "direction": "horizontal",
+  "nodes": [
+    {
+      "id": "call",
+      "label": "Вызов setTimeout(cb, delay)",
+      "subtitle": "Перехваченная обертка Zone.js",
+      "badge": "1",
+      "status": "primary",
+      "connectorLabel": "scheduleTask()"
+    },
+    {
+      "id": "native",
+      "label": "nativeSetTimeout",
+      "subtitle": "Передача в Web API браузера",
+      "badge": "2",
+      "status": "default",
+      "connectorLabel": "таймер истек"
+    },
+    {
+      "id": "callback",
+      "label": "Выполнение callback()",
+      "subtitle": "Оригинальный код в текущей зоне",
+      "badge": "3",
+      "status": "accent",
+      "connectorLabel": "завершение"
+    },
+    {
+      "id": "notify",
+      "label": "onMicrotaskEmpty()",
+      "subtitle": "Сигнал для ApplicationRef.tick()",
+      "badge": "4",
+      "status": "success"
+    }
+  ]
+}
 ```
 
 Zone.js подменяет глобальные объекты браузера (такие как `setTimeout`, `setInterval`, `fetch`, `Promise.prototype.then`, `addEventListener`) своими собственными обертками. 
@@ -166,17 +189,46 @@ Zone.js подменяет глобальные объекты браузера 
 ### 2. Специфика обхода дерева при Default и OnPush стратегиях
 Иерархическая структура компонентов определяет, сколько узлов Angular проверит при очередном вызове `tick()`:
 
-```text
-       DEFAULT СТРАТЕГИЯ                           ONPUSH СТРАТЕГИЯ
-    (Проверяются все узлы)                (Пропускаются чистые OnPush-узлы)
-            
-           [Корневой]                                  [Корневой]
-            /      \                                    /      \
-           ▼        ▼                                  ▼        ▼
-       [Узел A]  [Узел B]                          [Узел A]  [Узел B] (OnPush)
-       /      \                                    /      \   (Пропущен)
-      ▼        ▼                                  ▼        ▼
-  [Узел C]  [Узел D]                          [Узел C]  [Узел D]
+```compare
+{
+  "title": "Обход дерева компонентов: Default vs OnPush",
+  "columns": 2,
+  "items": [
+    {
+      "id": "default-strategy",
+      "title": "Default (По умолчанию)",
+      "badge": "Полный обход",
+      "badgeVariant": "warning",
+      "subtitle": "Корневой -> Узел A, Узел B -> Узел C, Узел D",
+      "pros": [
+        "Не требует соблюдения иммутабельности данных",
+        "Автоматически отслеживает любые мутации объектов"
+      ],
+      "cons": [
+        "Проверяет абсолютно все узлы дерева при каждом tick()",
+        "Создает лишнюю нагрузку при росте числа компонентов"
+      ],
+      "whenToUse": "Простые прототипы или компоненты с частыми непредсказуемыми мутациями"
+    },
+    {
+      "id": "onpush-strategy",
+      "title": "OnPush",
+      "badge": "Оптимизированный",
+      "badgeVariant": "success",
+      "subtitle": "Корневой -> Узел A -> Узел C, D (Узел B пропущен)",
+      "pros": [
+        "Пропускает чистые поддеревья, экономя ресурсы CPU",
+        "Предсказуемый поток данных и совместимость с Signals"
+      ],
+      "cons": [
+        "Требует иммутабельных обновлений или сигналов",
+        "Прямая мутация входных объектов не вызовет рендер"
+      ],
+      "whenToUse": "Стандарт для всех production-компонентов Angular",
+      "highlighted": true
+    }
+  ]
+}
 ```
 
 1.  **Default (По умолчанию)**: Рантайм-движок сканирует абсолютно каждый узел дерева компонентов при любом асинхронном событии (клике в шапке, фоновом интервале, сетевом запросе), даже если данные в проверяемом узле физически не менялись. Это создает колоссальную нагрузку при масштабировании.

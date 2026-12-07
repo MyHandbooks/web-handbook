@@ -1,0 +1,151 @@
+<section class="dialog-widget" aria-label="Интерактивная песочница нативных dialog и popover">
+  <header class="dialog-widget-header">
+    <div>
+      <h3 class="dialog-widget-title">Песочница нативных &lt;dialog&gt; и popover</h3>
+      <p class="dialog-widget-subtitle">
+        Проверьте Top Layer, <code>::backdrop</code>, <code>form method="dialog"</code> и
+        <code>popover="auto"</code> вживую.
+      </p>
+    </div>
+  </header>
+
+  <div class="dialog-widget-layout">
+    <div class="dialog-browser-pane">
+      <app-browser-mockup address="https://demo.local/top-layer" height="auto">
+        <div class="sandbox-page">
+          <div class="sandbox-toolbar">
+            <div class="sandbox-brand">Нативный Top Layer</div>
+            <div class="popover-anchor">
+              <button
+                type="button"
+                class="btn-sandbox btn-secondary"
+                popovertarget="native-popover-menu"
+                (click)="onPopoverTriggerClick()"
+              >
+                Меню (popover="auto")
+              </button>
+
+              <div
+                #nativePopover
+                id="native-popover-menu"
+                popover="auto"
+                class="native-popover"
+                [class.is-fallback-open]="popoverOpen()"
+                (toggle)="onPopoverToggle($event)"
+              >
+                <div class="popover-title">Действия профиля</div>
+                <button
+                  type="button"
+                  class="popover-item"
+                  (click)="selectPopoverAction('Открыть профиль')"
+                >
+                  Открыть профиль
+                </button>
+                <button
+                  type="button"
+                  class="popover-item"
+                  (click)="selectPopoverAction('Настройки доступа')"
+                >
+                  Настройки доступа
+                </button>
+                <button
+                  type="button"
+                  class="popover-item is-danger"
+                  (click)="selectPopoverAction('Выйти из аккаунта')"
+                >
+                  Выйти из аккаунта
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sandbox-content">
+            <p class="sandbox-desc">
+              Модальное окно открывается методом <code>showModal()</code>, блокирует фон и
+              возвращает значение нажатой кнопки в <code>dialog.returnValue</code>.
+            </p>
+
+            <button type="button" class="btn-sandbox btn-primary" (click)="openModal()">
+              Открыть &lt;dialog&gt; (showModal)
+            </button>
+
+            <div class="status-grid">
+              <div class="status-card">
+                <span class="status-label">dialog.open</span>
+                <code class="status-value" [class.is-active]="dialogOpen()">
+                  {{ dialogOpen() }}
+                </code>
+              </div>
+              <div class="status-card">
+                <span class="status-label">dialog.returnValue</span>
+                <code class="status-value">{{ dialogReturnValue() }}</code>
+              </div>
+              <div class="status-card">
+                <span class="status-label">popover="auto"</span>
+                <code class="status-value" [class.is-active]="popoverOpen()">
+                  {{ popoverOpen() ? 'open' : 'closed' }}
+                </code>
+              </div>
+              <div class="status-card">
+                <span class="status-label">Пункт меню</span>
+                <code class="status-value">{{ lastPopoverAction() }}</code>
+              </div>
+            </div>
+          </div>
+
+          <dialog
+            #nativeDialog
+            class="native-dialog"
+            closedby="any"
+            (close)="onDialogClose()"
+            (click)="onDialogBackdropClick($event)"
+          >
+            <div class="dialog-inner">
+              <h4 class="dialog-heading">Подтверждение операции</h4>
+              <p class="dialog-text">
+                Нажмите кнопку ниже или клавишу <code>Esc</code>, чтобы закрыть окно и передать
+                значение в <code>dialog.returnValue</code>.
+              </p>
+              <form method="dialog" class="dialog-form" (submit)="onDialogFormSubmit($event)">
+                <button type="submit" value="cancel" class="btn-sandbox btn-ghost">Отмена</button>
+                <button type="submit" value="archive" class="btn-sandbox btn-secondary">
+                  В архив
+                </button>
+                <button type="submit" value="confirm" class="btn-sandbox btn-primary">
+                  Сохранить
+                </button>
+              </form>
+            </div>
+          </dialog>
+        </div>
+      </app-browser-mockup>
+    </div>
+
+    <aside class="code-preview-pane" aria-label="Предпросмотр HTML-кода">
+      <div class="code-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="code-tab"
+          [class.is-active]="activeCodeTab() === 'dialog'"
+          [attr.aria-selected]="activeCodeTab() === 'dialog'"
+          (click)="setCodeTab('dialog')"
+        >
+          &lt;dialog&gt;
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="code-tab"
+          [class.is-active]="activeCodeTab() === 'popover'"
+          [attr.aria-selected]="activeCodeTab() === 'popover'"
+          (click)="setCodeTab('popover')"
+        >
+          popover="auto"
+        </button>
+      </div>
+
+      <pre class="code-block"><code>{{ activeCode() }}</code></pre>
+    </aside>
+  </div>
+</section>

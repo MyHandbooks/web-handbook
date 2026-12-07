@@ -208,13 +208,36 @@ export class ModernList {
 ### 1. Архитектурная декомпозиция и изоляция стилей компонента
 При компиляции Angular-компонента рантайм-движок по умолчанию изолирует его CSS-стили от влияния глобальной верстки страницы. За это отвечает встроенный механизм инкапсуляции стилей.
 
-```text
-Эмуляция Shadow DOM (Поведение по умолчанию - Emulated):
-  Входящий HTML: <li class="task-item">
-  Скомпилированный HTML в браузере: <li class="task-item" _ngcontent-c42>
-  
-  Входящий CSS: .task-item { color: red; }
-  Скомпилированный CSS в браузере: .task-item[_ngcontent-c42] { color: red; }
+```diagram
+{
+  "title": "Эмуляция Shadow DOM (ViewEncapsulation.Emulated)",
+  "direction": "horizontal",
+  "nodes": [
+    {
+      "id": "source",
+      "label": "Исходный код",
+      "subtitle": "<li class=\"task-item\"> и .task-item { color: red; }",
+      "badge": "Вход",
+      "status": "default",
+      "connectorLabel": "Компилятор Angular"
+    },
+    {
+      "id": "html",
+      "label": "Изолированный HTML",
+      "subtitle": "<li class=\"task-item\" _ngcontent-c42>",
+      "badge": "DOM",
+      "status": "primary",
+      "connectorLabel": "связывание атрибута"
+    },
+    {
+      "id": "css",
+      "label": "Изолированный CSS",
+      "subtitle": ".task-item[_ngcontent-c42] { color: red; }",
+      "badge": "Стили",
+      "status": "success"
+    }
+  ]
+}
 ```
 
 **Модели инкапсуляции стилей (`ViewEncapsulation`):**

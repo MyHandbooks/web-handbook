@@ -1,0 +1,269 @@
+<section class="forms-widget" aria-label="Интерактивная песочница нативных HTML5-форм">
+  <header class="forms-widget-header">
+    <div>
+      <h3 class="forms-widget-title">Песочница нативных HTML5-форм</h3>
+      <p class="forms-widget-subtitle">
+        Вводите значения в поля, чтобы увидеть живую работу
+        <code>:user-invalid</code>, <code>:valid</code> и <code>ValidityState</code>.
+      </p>
+    </div>
+
+    <div class="forms-widget-summary" [class.is-valid]="invalidFieldsCount() === 0" [class.is-invalid]="invalidFieldsCount() > 0">
+      @if (invalidFieldsCount() === 0) {
+        <span>Все поля валидны</span>
+      } @else {
+        <span>Ошибок в полях: {{ invalidFieldsCount() }}</span>
+      }
+    </div>
+  </header>
+
+  <div class="forms-widget-layout">
+    <div class="forms-browser-pane">
+      <app-browser-mockup address="https://demo.local/native-forms" height="auto">
+        <form #demoForm class="native-form" novalidate (submit)="onSubmit($event)">
+          <div class="form-grid">
+            <div class="form-field" [class.is-active]="activeField() === 'email'">
+              <div class="field-header">
+                <label for="hf-email">Email (обязательно)</label>
+                <span
+                  class="field-badge"
+                  [class.badge-valid]="snapshots().email.valid"
+                  [class.badge-user-invalid]="!snapshots().email.valid && snapshots().email.touched"
+                  [class.badge-idle]="!snapshots().email.valid && !snapshots().email.touched"
+                >
+                  {{ snapshots().email.valid ? ':valid' : (snapshots().email.touched ? ':user-invalid' : ':invalid') }}
+                </span>
+              </div>
+              <input
+                id="hf-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="user@example.com"
+                required
+                (focus)="selectField('email')"
+                (input)="onFieldInput('email', $event)"
+                (blur)="onFieldBlur('email', $event)"
+              />
+            </div>
+
+            <div class="form-field" [class.is-active]="activeField() === 'number'">
+              <div class="field-header">
+                <label for="hf-number">Количество (1–10)</label>
+                <span
+                  class="field-badge"
+                  [class.badge-valid]="snapshots().number.valid"
+                  [class.badge-user-invalid]="!snapshots().number.valid && snapshots().number.touched"
+                  [class.badge-idle]="!snapshots().number.valid && !snapshots().number.touched"
+                >
+                  {{ snapshots().number.valid ? ':valid' : (snapshots().number.touched ? ':user-invalid' : ':invalid') }}
+                </span>
+              </div>
+              <input
+                id="hf-number"
+                name="number"
+                type="number"
+                min="1"
+                max="10"
+                step="1"
+                value="2"
+                required
+                (focus)="selectField('number')"
+                (input)="onFieldInput('number', $event)"
+                (blur)="onFieldBlur('number', $event)"
+              />
+            </div>
+
+            <div class="form-field" [class.is-active]="activeField() === 'date'">
+              <div class="field-header">
+                <label for="hf-date">Дата доставки</label>
+                <span
+                  class="field-badge"
+                  [class.badge-valid]="snapshots().date.valid"
+                  [class.badge-user-invalid]="!snapshots().date.valid && snapshots().date.touched"
+                  [class.badge-idle]="!snapshots().date.valid && !snapshots().date.touched"
+                >
+                  {{ snapshots().date.valid ? ':valid' : (snapshots().date.touched ? ':user-invalid' : ':invalid') }}
+                </span>
+              </div>
+              <input
+                id="hf-date"
+                name="date"
+                type="date"
+                min="2024-01-01"
+                max="2030-12-31"
+                value="2026-05-15"
+                (focus)="selectField('date')"
+                (input)="onFieldInput('date', $event)"
+                (blur)="onFieldBlur('date', $event)"
+              />
+            </div>
+
+            <div class="form-field" [class.is-active]="activeField() === 'otp'">
+              <div class="field-header">
+                <label for="hf-otp">Код из SMS (6 цифр)</label>
+                <span
+                  class="field-badge"
+                  [class.badge-valid]="snapshots().otp.valid"
+                  [class.badge-user-invalid]="!snapshots().otp.valid && snapshots().otp.touched"
+                  [class.badge-idle]="!snapshots().otp.valid && !snapshots().otp.touched"
+                >
+                  {{ snapshots().otp.valid ? ':valid' : (snapshots().otp.touched ? ':user-invalid' : ':invalid') }}
+                </span>
+              </div>
+              <input
+                id="hf-otp"
+                name="otp"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                placeholder="123456"
+                required
+                (focus)="selectField('otp')"
+                (input)="onFieldInput('otp', $event)"
+                (blur)="onFieldBlur('otp', $event)"
+              />
+            </div>
+
+            <div class="form-field" [class.is-active]="activeField() === 'range'">
+              <div class="field-header">
+                <label for="hf-range">Громкость: <strong>{{ snapshots().range.value }}%</strong></label>
+                <span class="field-badge badge-valid">:valid</span>
+              </div>
+              <input
+                id="hf-range"
+                name="range"
+                type="range"
+                min="0"
+                max="100"
+                step="10"
+                value="50"
+                (focus)="selectField('range')"
+                (input)="onFieldInput('range', $event)"
+                (blur)="onFieldBlur('range', $event)"
+              />
+            </div>
+
+            <div class="form-field" [class.is-active]="activeField() === 'color'">
+              <div class="field-header">
+                <label for="hf-color">Цвет темы: <code>{{ snapshots().color.value }}</code></label>
+                <span class="field-badge badge-valid">:valid</span>
+              </div>
+              <input
+                id="hf-color"
+                name="color"
+                type="color"
+                value="#2563eb"
+                (focus)="selectField('color')"
+                (input)="onFieldInput('color', $event)"
+                (blur)="onFieldBlur('color', $event)"
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-action btn-primary" (click)="runCheckValidity()">
+              checkValidity()
+            </button>
+            <button type="button" class="btn-action btn-secondary" (click)="runReportValidity()">
+              reportValidity()
+            </button>
+            <button type="button" class="btn-action btn-ghost" (click)="resetForm()">
+              Сбросить
+            </button>
+          </div>
+
+          @if (formCheckResult(); as res) {
+            <div class="form-feedback" [class.is-ok]="res.valid" [class.is-err]="!res.valid">
+              <code>form.{{ res.method }}()</code> вернул <strong>{{ res.valid }}</strong>
+              @if (!res.valid) {
+                <span>(невалидных полей: {{ res.invalidCount }})</span>
+              }
+            </div>
+          }
+
+          @if (submitMessage()) {
+            <div class="form-submit-note">{{ submitMessage() }}</div>
+          }
+        </form>
+      </app-browser-mockup>
+    </div>
+
+    <aside class="validity-inspector" aria-label="Инспектор ValidityState">
+      <div class="inspector-tabs" role="tablist" aria-label="Выбор поля для инспекции">
+        @for (field of fieldsMeta; track field.key) {
+          <button
+            type="button"
+            role="tab"
+            class="inspector-tab"
+            [class.is-selected]="activeField() === field.key"
+            [class.has-error]="!snapshots()[field.key].valid && snapshots()[field.key].touched"
+            [attr.aria-selected]="activeField() === field.key"
+            (click)="selectField(field.key)"
+          >
+            {{ field.label }}
+          </button>
+        }
+      </div>
+
+      <div class="inspector-card">
+        <div class="inspector-meta">
+          <div class="inspector-field-name">{{ activeMeta().label }}</div>
+          <code class="inspector-field-type">{{ activeMeta().typeLabel }}</code>
+          <p class="inspector-field-hint">{{ activeMeta().hint }}</p>
+        </div>
+
+        <div class="pseudo-status-row">
+          <span class="pseudo-label">CSS-состояние:</span>
+          <code
+            class="pseudo-pill"
+            [class.is-valid]="activeSnapshot().valid"
+            [class.is-user-invalid]="!activeSnapshot().valid && activeSnapshot().touched"
+          >
+            {{ activePseudoStatus() }}
+          </code>
+        </div>
+
+        <div class="validity-flags">
+          <div class="flag-row" [class.flag-true]="activeSnapshot().valid">
+            <code>validity.valid</code>
+            <span>{{ activeSnapshot().valid }}</span>
+          </div>
+          <div class="flag-row" [class.flag-error]="activeSnapshot().valueMissing">
+            <code>valueMissing</code>
+            <span>{{ activeSnapshot().valueMissing }}</span>
+          </div>
+          <div class="flag-row" [class.flag-error]="activeSnapshot().typeMismatch">
+            <code>typeMismatch</code>
+            <span>{{ activeSnapshot().typeMismatch }}</span>
+          </div>
+          <div class="flag-row" [class.flag-error]="activeSnapshot().rangeUnderflow">
+            <code>rangeUnderflow</code>
+            <span>{{ activeSnapshot().rangeUnderflow }}</span>
+          </div>
+          <div class="flag-row" [class.flag-error]="activeSnapshot().rangeOverflow">
+            <code>rangeOverflow</code>
+            <span>{{ activeSnapshot().rangeOverflow }}</span>
+          </div>
+          <div class="flag-row" [class.flag-error]="activeSnapshot().stepMismatch">
+            <code>stepMismatch</code>
+            <span>{{ activeSnapshot().stepMismatch }}</span>
+          </div>
+          <div class="flag-row" [class.flag-error]="activeSnapshot().patternMismatch">
+            <code>patternMismatch</code>
+            <span>{{ activeSnapshot().patternMismatch }}</span>
+          </div>
+        </div>
+
+        <div class="validation-message-box">
+          <span class="msg-label">validationMessage:</span>
+          <span class="msg-text">
+            {{ activeSnapshot().validationMessage || 'Пусто (поле валидно)' }}
+          </span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

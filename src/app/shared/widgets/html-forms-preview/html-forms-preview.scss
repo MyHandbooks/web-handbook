@@ -1,0 +1,403 @@
+@use '../../../../styles/variables' as *;
+
+.forms-widget {
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-lg;
+  padding: 1.25rem;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.forms-widget-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.forms-widget-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.forms-widget-subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: $color-gray-600;
+}
+
+.forms-widget-summary {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: $radius-sm;
+  border: 1px solid $color-gray-200;
+
+  &.is-valid {
+    background-color: $color-success-light;
+    color: $color-success-dark;
+    border-color: $color-success-100;
+  }
+
+  &.is-invalid {
+    background-color: $color-warning-light;
+    color: $color-warning-dark;
+    border-color: $color-warning-100;
+  }
+}
+
+.forms-widget-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.native-form {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.55rem;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+
+  &.is-active {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 2px $color-primary-100;
+  }
+
+  label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $color-gray-800;
+  }
+
+  input:not([type='range']):not([type='color']) {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.875rem;
+    font-family: $font-main;
+    color: $color-gray-900;
+    background-color: $color-white;
+    border: 1px solid $color-gray-300;
+    border-radius: $radius-sm;
+    outline: none;
+    transition: border-color $transition-fast, box-shadow $transition-fast;
+
+    &:focus {
+      border-color: $color-primary;
+    }
+
+    &:user-valid {
+      border-color: $color-success;
+    }
+
+    &:user-invalid {
+      border-color: $color-danger;
+      background-color: $color-danger-light;
+    }
+  }
+
+  input[type='range'] {
+    width: 100%;
+    accent-color: $color-primary;
+    cursor: pointer;
+  }
+
+  input[type='color'] {
+    width: 100%;
+    height: 2.1rem;
+    padding: 2px;
+    border: 1px solid $color-gray-300;
+    border-radius: $radius-sm;
+    background-color: $color-white;
+    cursor: pointer;
+  }
+}
+
+.field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.field-badge {
+  font-family: $font-code;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: $radius-sm;
+  font-weight: 600;
+
+  &.badge-valid {
+    background-color: $color-success-light;
+    color: $color-success-dark;
+  }
+
+  &.badge-user-invalid {
+    background-color: $color-danger-light;
+    color: $color-danger-dark;
+  }
+
+  &.badge-idle {
+    background-color: $color-gray-100;
+    color: $color-gray-600;
+  }
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-action {
+  padding: 0.45rem 0.8rem;
+  border-radius: $radius-sm;
+  font-size: 0.8125rem;
+  font-family: $font-code;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color $transition-fast, border-color $transition-fast;
+
+  &.btn-primary {
+    background-color: $color-primary;
+    color: $color-surface;
+
+    &:hover {
+      background-color: $color-primary-hover;
+    }
+  }
+
+  &.btn-secondary {
+    background-color: $color-accent-light;
+    color: $color-accent-dark;
+    border-color: $color-accent-100;
+
+    &:hover {
+      background-color: $color-accent-100;
+    }
+  }
+
+  &.btn-ghost {
+    font-family: $font-main;
+    background-color: $color-gray-100;
+    color: $color-gray-700;
+    border-color: $color-gray-200;
+
+    &:hover {
+      background-color: $color-gray-200;
+    }
+  }
+}
+
+.form-feedback {
+  padding: 0.55rem 0.75rem;
+  border-radius: $radius-sm;
+  font-size: 0.8125rem;
+  border: 1px solid $color-gray-200;
+
+  &.is-ok {
+    background-color: $color-success-light;
+    color: $color-success-dark;
+    border-color: $color-success-100;
+  }
+
+  &.is-err {
+    background-color: $color-danger-light;
+    color: $color-danger-dark;
+    border-color: $color-danger-100;
+  }
+}
+
+.form-submit-note {
+  font-size: 0.8125rem;
+  color: $color-gray-700;
+}
+
+.validity-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.inspector-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.inspector-tab {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: $radius-sm;
+  border: 1px solid $color-gray-200;
+  background-color: $color-gray-50;
+  color: $color-gray-700;
+  cursor: pointer;
+  transition: background-color $transition-fast, border-color $transition-fast;
+
+  &.is-selected {
+    background-color: $color-primary-light;
+    color: $color-primary-dark;
+    border-color: $color-primary;
+  }
+
+  &.has-error {
+    border-color: $color-danger;
+    color: $color-danger-dark;
+  }
+}
+
+.inspector-card {
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.inspector-field-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.inspector-field-type {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-family: $font-code;
+  font-size: 0.75rem;
+  color: $color-code-property;
+  background-color: $color-surface;
+  padding: 0.15rem 0.4rem;
+  border-radius: $radius-sm;
+  border: 1px solid $color-gray-200;
+}
+
+.inspector-field-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: $color-gray-600;
+}
+
+.pseudo-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.pseudo-label {
+  color: $color-gray-700;
+  font-weight: 600;
+}
+
+.pseudo-pill {
+  font-family: $font-code;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: $radius-sm;
+  background-color: $color-gray-100;
+  color: $color-gray-700;
+
+  &.is-valid {
+    background-color: $color-success-light;
+    color: $color-success-dark;
+  }
+
+  &.is-user-invalid {
+    background-color: $color-danger-light;
+    color: $color-danger-dark;
+  }
+}
+
+.validity-flags {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.flag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.5rem;
+  border-radius: $radius-sm;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  font-family: $font-code;
+  font-size: 0.75rem;
+  color: $color-gray-600;
+
+  &.flag-true {
+    border-color: $color-success-100;
+    background-color: $color-success-light;
+    color: $color-success-dark;
+    font-weight: 600;
+  }
+
+  &.flag-error {
+    border-color: $color-danger-100;
+    background-color: $color-danger-light;
+    color: $color-danger-dark;
+    font-weight: 700;
+  }
+}
+
+.validation-message-box {
+  font-size: 0.78rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: $radius-sm;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  .msg-label {
+    font-family: $font-code;
+    font-weight: 600;
+    color: $color-gray-600;
+  }
+
+  .msg-text {
+    color: $color-gray-800;
+  }
+}

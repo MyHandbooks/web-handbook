@@ -15,4 +15,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetLoader> = {
   'rxjs-marble': () =>
     import('./rxjs-marble-widget/rxjs-marble-widget').then((m) => m.RxjsMarbleWidget),
   'di-tree': () => import('./di-tree-widget/di-tree-widget').then((m) => m.DiTreeWidget),
+  'html-forms-preview': () =>
+    import('./html-forms-preview/html-forms-preview').then((m) => m.HtmlFormsPreviewWidget),
+  'html-dialog-preview': () =>
+    import('./html-dialog-preview/html-dialog-preview').then((m) => m.HtmlDialogPreviewWidget),
 };
