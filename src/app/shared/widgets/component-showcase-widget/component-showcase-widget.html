@@ -1,0 +1,63 @@
+<div class="showcase-card">
+  <div class="showcase-header">
+    <div class="showcase-tabs" role="tablist" aria-label="Вкладки компонента">
+      @if (hasPreview()) {
+        <button
+          type="button"
+          role="tab"
+          class="showcase-tab"
+          [class.active]="effectiveTab() === 'preview'"
+          [attr.aria-selected]="effectiveTab() === 'preview'"
+          (click)="selectTab('preview')"
+        >
+          Превью
+        </button>
+      }
+      @for (file of data().files; track file.tabLabel) {
+        <button
+          type="button"
+          role="tab"
+          class="showcase-tab"
+          [class.active]="effectiveTab() === file.tabLabel"
+          [attr.aria-selected]="effectiveTab() === file.tabLabel"
+          (click)="selectTab(file.tabLabel)"
+        >
+          {{ file.tabLabel }}
+        </button>
+      }
+    </div>
+
+    @if (activeFile(); as file) {
+      <div class="showcase-meta">
+        <span class="showcase-filename">{{ file.filename }}</span>
+        <button
+          type="button"
+          class="copy-btn"
+          [class.copied]="copied()"
+          (click)="copyActiveCode()"
+        >
+          {{ copied() ? 'Скопировано' : 'Копировать' }}
+        </button>
+      </div>
+    } @else {
+      <div class="showcase-meta">
+        <span class="showcase-filename">Эмулятор результата</span>
+      </div>
+    }
+  </div>
+
+  @if (effectiveTab() === 'preview') {
+    <div class="showcase-preview-body">
+      <app-browser-mockup url="localhost:4200/component-preview">
+        <iframe
+          class="showcase-iframe"
+          sandbox=""
+          [srcdoc]="previewSrcdoc()"
+          title="Предпросмотр компонента"
+        ></iframe>
+      </app-browser-mockup>
+    </div>
+  } @else if (activeFile(); as file) {
+    <pre class="showcase-pre language-{{ file.lang }}"><code [innerHTML]="highlightedCode()"></code></pre>
+  }
+</div>

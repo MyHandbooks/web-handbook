@@ -1,0 +1,116 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+  margin: 1.25rem 0;
+}
+
+.showcase-card {
+  border: 1px solid var(--code-header-border);
+  border-radius: $radius-md;
+  background-color: var(--code-surface);
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+}
+
+.showcase-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  background-color: var(--code-header-surface);
+  border-bottom: 1px solid var(--code-header-border);
+}
+
+.showcase-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: $radius-sm;
+  background-color: $color-gray-100;
+  border: 1px solid $color-gray-200;
+}
+
+.showcase-tab {
+  border: none;
+  background: transparent;
+  color: $color-gray-700;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.3rem 0.65rem;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  transition: background-color $transition-fast, color $transition-fast;
+
+  &:hover {
+    color: $color-gray-900;
+  }
+
+  &.active {
+    background-color: var(--nav-active-bg);
+    color: var(--nav-active-text);
+  }
+}
+
+.showcase-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.showcase-filename {
+  font-family: $font-code;
+  font-size: 0.76rem;
+  color: var(--code-header-text);
+}
+
+.copy-btn {
+  padding: 0.28rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: $radius-sm;
+  border: 1px solid var(--code-copy-border);
+  background-color: var(--code-copy-bg);
+  color: var(--code-copy-text);
+  cursor: pointer;
+  transition: border-color $transition-fast, color $transition-fast;
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+  }
+
+  &.copied {
+    border-color: $color-success;
+    color: $color-success;
+  }
+}
+
+.showcase-preview-body {
+  padding: 0.85rem;
+  background-color: $color-surface;
+}
+
+.showcase-iframe {
+  display: block;
+  width: 100%;
+  min-height: 190px;
+  border: none;
+  background: transparent;
+}
+
+.showcase-pre {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  max-height: 440px;
+  overflow-y: auto;
+  background-color: var(--code-surface);
+  color: var(--code-surface-text);
+  font-family: $font-code;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}

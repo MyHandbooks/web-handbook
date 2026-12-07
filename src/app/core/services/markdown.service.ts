@@ -9,6 +9,10 @@ import 'prismjs/components/prism-scss';
 import 'prismjs/components/prism-bash';
 import { ComparisonItem } from '../../shared/components/comparison-matrix/comparison-matrix';
 import { FlowDirection, FlowNode } from '../../shared/components/flow-diagram/flow-diagram';
+import {
+  ComponentShowcaseData,
+  ShowcaseFile,
+} from '../../shared/widgets/component-showcase-widget/component-showcase-widget';
 import { ArticlesService } from './articles.service';
 
 export interface DiagramSlotData {
@@ -38,6 +42,11 @@ export type MarkdownWidgetSlot =
       id: string;
       kind: 'widget';
       widgetId: string;
+    }
+  | {
+      id: string;
+      kind: 'component-showcase';
+      data: ComponentShowcaseData;
     };
 
 export interface MarkdownRenderResult {
@@ -385,6 +394,81 @@ function createWidgetExtension(
   };
 }
 
+const SHOWCASE_SECTION_REGEX =
+  /(?:^|\n)(?:#{1,6}\s*)?(?:\d+\.\s*)?Файл\s+(логики|разметки|стилей)\s*:\s*`?([^\r\n`]+?)`?[ \t]*\r?\n```([a-zA-Z0-9_-]*)[ \t]*\r?\n([\s\S]*?)```(?=[ \t]*(?:\r?\n|$))/g;
+
+function mapShowcaseTabLabel(kind: string, rawLang: string): string {
+  const lowerKind = kind.toLowerCase();
+  if (lowerKind === 'разметки') return 'HTML';
+  if (lowerKind === 'стилей') return rawLang.toLowerCase() === 'scss' ? 'SCSS' : 'CSS';
+  return 'TS';
+}
+
+function extractComponentShowcases(
+  markdown: string,
+  nextSlotId: () => string,
+  slots: MarkdownWidgetSlot[],
+): string {
+  const matches = Array.from(markdown.matchAll(SHOWCASE_SECTION_REGEX));
+  if (matches.length < 2) {
+    return markdown;
+  }
+
+  let result = '';
+  let cursor = 0;
+  let i = 0;
+
+  while (i < matches.length) {
+    const group: RegExpMatchArray[] = [matches[i]];
+    let j = i + 1;
+    while (j < matches.length) {
+      const prevEnd = (group[group.length - 1].index ?? 0) + group[group.length - 1][0].length;
+      const nextStart = matches[j].index ?? 0;
+      const between = markdown.slice(prevEnd, nextStart);
+      if (between.trim() === '') {
+        group.push(matches[j]);
+        j++;
+      } else {
+        break;
+      }
+    }
+
+    const firstStart = group[0].index ?? 0;
+    const lastEnd = (group[group.length - 1].index ?? 0) + group[group.length - 1][0].length;
+
+    if (group.length >= 2) {
+      const files: ShowcaseFile[] = group.map((m) => {
+        const kind = m[1];
+        const filename = m[2].trim();
+        const rawLang = (m[3] || (kind === 'разметки' ? 'html' : kind === 'стилей' ? 'css' : 'typescript')).toLowerCase();
+        const code = m[4].replace(/\r?\n$/, '');
+        return {
+          tabLabel: mapShowcaseTabLabel(kind, rawLang),
+          filename,
+          lang: rawLang,
+          code,
+        };
+      });
+
+      const slotId = nextSlotId();
+      slots.push({
+        id: slotId,
+        kind: 'component-showcase',
+        data: { files },
+      });
+
+      result += markdown.slice(cursor, firstStart);
+      result += `\n<div class="article-widget-slot" data-slot-id="${slotId}" data-slot-kind="component-showcase"></div>\n`;
+      cursor = lastEnd;
+    }
+
+    i = j;
+  }
+
+  result += markdown.slice(cursor);
+  return result;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -423,6 +507,8 @@ export class MarkdownService {
     let slotCounter = 0;
     const slots: MarkdownWidgetSlot[] = [];
     const nextSlotId = (): string => `slot-${slotCounter++}`;
+
+    cleanMarkdown = extractComponentShowcases(cleanMarkdown, nextSlotId, slots);
 
     const markedInstance = new Marked();
     markedInstance.use({

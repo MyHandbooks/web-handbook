@@ -20,6 +20,7 @@ import { ArticlesService } from '../../core/services/articles.service';
 import { MarkdownService, MarkdownWidgetSlot } from '../../core/services/markdown.service';
 import { ComparisonMatrixComponent } from '../../shared/components/comparison-matrix/comparison-matrix';
 import { FlowDiagramComponent } from '../../shared/components/flow-diagram/flow-diagram';
+import { ComponentShowcaseWidget } from '../../shared/widgets/component-showcase-widget/component-showcase-widget';
 import { WIDGET_REGISTRY } from '../../shared/widgets/widget-registry';
 
 const SITE_TITLE = 'Web Handbook';
@@ -192,6 +193,17 @@ export class ArticleViewerComponent implements OnDestroy {
         if (slot.data.columns !== undefined) {
           ref.setInput('columns', slot.data.columns);
         }
+        placeholder.replaceChildren(ref.location.nativeElement);
+        ref.changeDetectorRef.detectChanges();
+        this.mountedWidgetRefs.push(ref);
+        continue;
+      }
+
+      if (slot.kind === 'component-showcase') {
+        const ref = this.viewContainerRef.createComponent(ComponentShowcaseWidget, {
+          environmentInjector: this.environmentInjector,
+        });
+        ref.setInput('data', slot.data);
         placeholder.replaceChildren(ref.location.nativeElement);
         ref.changeDetectorRef.detectChanges();
         this.mountedWidgetRefs.push(ref);
