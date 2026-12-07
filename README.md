@@ -1,59 +1,48 @@
-# WebHandbook
+# Web Handbook
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.4.
+Единый интерактивный справочник и шпаргалка по современной веб-разработке и Angular: **HTML, CSS, JavaScript, TypeScript и Angular** в одном портале.
 
-## Development server
+Сайт: [https://myhandbooks.github.io/web-handbook/](https://myhandbooks.github.io/web-handbook/)
 
-To start a local development server, run:
+## Возможности
 
-```bash
-ng serve
-```
+- **5 тематических треков:** `HTML`, `CSS`, `JS`, `TS`, `Angular` с обзорными страницами и оглавлениями по каждому разделу.
+- **23 интерактивных раздела по CSS:** живые песочницы для Flexbox, Grid, позиционирования, единиц измерения, анимаций, переменных и математических функций.
+- **134+ конспектов и шпаргалок:** структурированные материалы с подсветкой синтаксиса, внутренними перекрёстными ссылками и сворачиваемыми блоками кода.
+- **Единая навигация:** сквозной поиск по всем трекам, сворачиваемые разделы в сайдбаре, кликабельные хлебные крошки и пагинация между темами и разделами.
+- **Темы оформления:** светлая и тёмная темы в палитре VS Code Modern с сохранением выбора и поддержкой системной темы.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Стек технологий
 
-## Code scaffolding
+- **Angular 22** (Standalone Components, Signals, `withComponentInputBinding`)
+- **TypeScript 6**
+- **Marked** + **PrismJS** для рендеринга Markdown и подсветки кода
+- **SCSS** с семантическими CSS-переменными
+- **Vitest** для модульных тестов
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Локальный запуск
 
 ```bash
-ng build
+npm install
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Приложение откроется на `http://localhost:4200/`.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Сборка и тестирование
 
 ```bash
-ng test
+# Production-сборка
+npm run build
+
+# Запуск unit-тестов
+npx ng test --watch=false
 ```
 
-## Running end-to-end tests
+## Деплой
 
-For end-to-end (e2e) testing, run:
+Публикация на GitHub Pages выполняется автоматически через GitHub Actions (`.github/workflows/deploy.yml`) при каждом push в ветку `main`.
 
-```bash
-ng e2e
-```
+## Дальнейшее развитие
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+План развития дизайн-системы, замены ASCII-схем на графику и добавления интерактивных визуализаций описан в [docs/ROADMAP.md](docs/ROADMAP.md).
