@@ -1,0 +1,114 @@
+<section class="realtime-widget" aria-label="Сравнение протоколов доставки данных в реальном времени">
+  <header class="realtime-header">
+    <div>
+      <h3 class="realtime-title">Протоколы реального времени: Polling, SSE и WebSocket</h3>
+      <p class="realtime-subtitle">
+        Запустите симуляцию и отправьте событие сервера, чтобы увидеть разницу в задержке и накладных расходах.
+      </p>
+    </div>
+
+    <div class="realtime-controls" role="group" aria-label="Управление симуляцией">
+      <button
+        type="button"
+        class="rt-btn rt-btn--primary"
+        (click)="togglePlay()"
+        [attr.aria-pressed]="isPlaying()"
+      >
+        {{ isPlaying() ? 'Пауза' : 'Запуск' }}
+      </button>
+      <button type="button" class="rt-btn rt-btn--accent" (click)="triggerServerEvent()">
+        Новое событие
+      </button>
+      <button type="button" class="rt-btn" (click)="reset()">Сброс</button>
+    </div>
+  </header>
+
+  <div class="realtime-filters" role="tablist" aria-label="Выбор режима отображения">
+    <button
+      type="button"
+      role="tab"
+      class="filter-tab"
+      [class.filter-tab--active]="selectedFilter() === 'all'"
+      [attr.aria-selected]="selectedFilter() === 'all'"
+      (click)="selectFilter('all')"
+    >
+      Все 4 режима
+    </button>
+    @for (item of descriptors; track item.id) {
+      <button
+        type="button"
+        role="tab"
+        class="filter-tab"
+        [class.filter-tab--active]="selectedFilter() === item.id"
+        [attr.aria-selected]="selectedFilter() === item.id"
+        (click)="selectFilter(item.id)"
+      >
+        {{ item.title }}
+      </button>
+    }
+  </div>
+
+  <div class="realtime-lanes" [class.realtime-lanes--single]="selectedFilter() !== 'all'">
+    @for (item of visibleDescriptors(); track item.id) {
+      @let state = lanes()[item.id];
+      <article class="transport-card" [attr.data-mode]="item.id">
+        <div class="transport-card-head">
+          <div>
+            <h4 class="transport-title">{{ item.title }}</h4>
+            <span class="transport-protocol">{{ item.protocol }}</span>
+          </div>
+          <span class="overhead-badge" [class]="'overhead-badge overhead-badge--' + item.overheadTone">
+            {{ item.overheadLabel }}
+          </span>
+        </div>
+
+        <div class="transport-diagram">
+          <div class="endpoint-box">
+            <span class="endpoint-name">Client</span>
+            <span class="endpoint-sub">Браузер</span>
+          </div>
+
+          <div
+            class="channel-track"
+            [class.channel-track--open]="state.connectionOpen"
+            [class.channel-track--holding]="state.holdingRequest"
+          >
+            <div class="channel-line"></div>
+
+            <div class="packet-stream">
+              @for (packet of state.packets; track packet.id) {
+                <span
+                  class="wire-packet"
+                  [class]="'wire-packet wire-packet--' + packet.direction + ' wire-packet--' + packet.kind"
+                >
+                  {{ packet.label }}
+                </span>
+              }
+            </div>
+
+            <span class="channel-status">{{ state.channelStatus }}</span>
+          </div>
+
+          <div class="endpoint-box">
+            <span class="endpoint-name">Server</span>
+            <span class="endpoint-sub">API</span>
+          </div>
+        </div>
+
+        <div class="transport-metrics">
+          <span class="metric-pill">Запросы: <strong>{{ state.requestsCount }}</strong></span>
+          <span class="metric-pill">События: <strong>{{ state.eventsCount }}</strong></span>
+          @if (item.id === 'short-polling') {
+            <span class="metric-pill metric-pill--warn">
+              Холостые: <strong>{{ state.emptyResponsesCount }}</strong>
+            </span>
+          } @else {
+            <span class="metric-pill">{{ item.directionLabel }}</span>
+          }
+        </div>
+
+        <p class="transport-explanation">{{ item.explanation }}</p>
+      </article>
+    }
+  </div>
+</section>

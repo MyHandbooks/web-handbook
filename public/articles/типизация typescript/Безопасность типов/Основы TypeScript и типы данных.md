@@ -116,14 +116,35 @@ TypeScript существует исключительно на этапе ра�
 ### 3. Иерархия типов (Top & Bottom Types)
 Система типов TypeScript представляет собой иерархическое дерево:
 
-```text
-                    [ any ]        [ unknown ] (Верхние типы / Top Types)
-                       │                │
-                       ▼                ▼
-                    (Любые типы данных в системе)
-                       │
-                       ▼
-                    [ never ]                  (Нижний тип / Bottom Type)
+```diagram
+{
+  "title": "Иерархия типов TypeScript (Top & Bottom Types)",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "top-types",
+      "label": "any / unknown",
+      "subtitle": "Верхние типы (Top Types) — принимают любые значения",
+      "badge": "Top Types",
+      "status": "primary",
+      "connectorLabel": "сужаются до"
+    },
+    {
+      "id": "system-types",
+      "label": "Любые типы данных в системе",
+      "subtitle": "string, number, boolean, объекты, массивы, объединения",
+      "status": "default",
+      "connectorLabel": "включают"
+    },
+    {
+      "id": "bottom-type",
+      "label": "never",
+      "subtitle": "Нижний тип (Bottom Type) — пустое множество типов",
+      "badge": "Bottom Type",
+      "status": "warning"
+    }
+  ]
+}
 ```
 
 *   **Top Types (any / unknown):** Могут принимать абсолютно любые значения. Разница заключается в безопасности: `any` полностью отключает статический анализ для переменной, а `unknown` требует предварительного сужения типа перед работой с ним (детали использования `unknown` разобраны в отдельной статье: [[Безопасная работа с типом unknown]]).

@@ -325,30 +325,72 @@ export class UserCreator {
 ### 1. Как Apollo Client решает проблемы Over-fetching и Under-fetching
 Главное преимущество GraphQL над REST заключается в переходе от жестких эндпоинтов к **графовой модели**.
 
-```text
-1. REST-подход (Under-fetching: требуется 2 каскадных запроса)
-   Клиент                                                 Сервер REST
-     │                                                         │
-     ├─────── [Запрос 1]: GET /api/users/1 ───────────────────►│ (Чтение из БД)
-     │◄────── [Ответ 1]: { id: "1", name: "Иван" } ────────────┤
-     │                                                         │
-     ├─────── [Запрос 2]: GET /api/users/1/posts ─────────────►│ (Чтение связанных постов)
-     │◄────── [Ответ 2]: [ { id: "101", title: "GraphQL" } ] ──┤
+```diagram
+{
+  "title": "1. REST-подход (Under-fetching: требуется 2 каскадных запроса)",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "rest-req-1",
+      "label": "Запрос 1: GET /api/users/1",
+      "subtitle": "Клиент запрашивает базовые данные пользователя",
+      "badge": "REST",
+      "status": "warning",
+      "connectorLabel": "Чтение из БД"
+    },
+    {
+      "id": "rest-res-1",
+      "label": "Ответ 1: { id: \"1\", name: \"Иван\" }",
+      "subtitle": "Сервер возвращает фиксированный JSON профиля",
+      "status": "default",
+      "connectorLabel": "Нужны посты — второй запрос"
+    },
+    {
+      "id": "rest-req-2",
+      "label": "Запрос 2: GET /api/users/1/posts",
+      "subtitle": "Каскадный запрос за связанными постами по ID",
+      "badge": "REST",
+      "status": "warning",
+      "connectorLabel": "Чтение связанных постов"
+    },
+    {
+      "id": "rest-res-2",
+      "label": "Ответ 2: [ { id: \"101\", title: \"GraphQL\" } ]",
+      "subtitle": "Данные собраны только за два round-trip к серверу",
+      "status": "default"
+    }
+  ]
+}
+```
 
-2. GraphQL-подход (Точечный сбор за 1 запрос)
-   Клиент                                                 Сервер GraphQL
-     │                                                         │
-     ├─────── [Запрос]: POST /graphql ────────────────────────►│ (Инициализация резолверов)
-     │        query { user(id: 1) { name posts { title } } }   │  - Вызов Resolver: User
-     │                                                         │  - Вызов Resolver: Posts
-     │◄────── [Ответ]: {                                       │
-     │          "data": {                                      │
-     │            "user": {                                    │
-     │              "name": "Иван",                            │
-     │              "posts": [ { "title": "GraphQL" } ]        │
-     │            }                                            │
-     │          }                                              │
-     │        } ───────────────────────────────────────────────┤
+```diagram
+{
+  "title": "2. GraphQL-подход (Точечный сбор за 1 запрос)",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "gql-req",
+      "label": "Запрос: POST /graphql",
+      "subtitle": "query { user(id: 1) { name posts { title } } }",
+      "badge": "GraphQL",
+      "status": "primary",
+      "connectorLabel": "Инициализация резолверов"
+    },
+    {
+      "id": "gql-resolvers",
+      "label": "Сервер GraphQL: Resolver User + Resolver Posts",
+      "subtitle": "Сервер собирает граф строго по запрошенным полям",
+      "status": "accent",
+      "connectorLabel": "Единый JSON-ответ"
+    },
+    {
+      "id": "gql-res",
+      "label": "Ответ: { data: { user: { name: \"Иван\", posts: [{ title: \"GraphQL\" }] } } }",
+      "subtitle": "Минимум трафика за один сетевой цикл",
+      "status": "success"
+    }
+  ]
+}
 ```
 
 *   **Over-fetching (Избыточность)**: В REST-запросе к `/api/users/1` сервер возвращает зафиксированный на бэкенде JSON, содержащий все поля профиля, адреса, историю заказов и метаданные. Браузер парсит мегабайты лишних данных. В GraphQL клиент явно запрашивает только нужные поля: `{ user(id: 1) { name } }`. Сервер собирает и возвращает строго запрошенные ключи.
@@ -388,7 +430,7 @@ Apollo Client содержит интеллектуальный слой кэш�
 const GET_BAD_USERS = gql`
   query GetUsers {
     users {
-      name # ❌ ID отсутствует
+      name # Ошибка: ID отсутствует
     }
   }
 `;
@@ -397,7 +439,7 @@ const GET_BAD_USERS = gql`
 const GET_GOOD_USERS = gql`
   query GetUsers {
     users {
-      id   # ✅ Кэш свяжет объекты по ключу User:id
+      id   # Верно: Кэш свяжет объекты по ключу User:id
       name
     }
   }
@@ -413,14 +455,14 @@ const GET_GOOD_USERS = gql`
 // ПЛОХО (Уязвимо к инъекциям, ломает кэширование AST на клиенте и сервере)
 const getBadQuery = (id: string) => gql`
   query {
-    category(id: "${id}") { name } # ❌ Строковая интерполяция
+    category(id: "${id}") { name } # Ошибка: Строковая интерполяция
   }
 `;
 
 // ХОРОШО (Шаблон стабилен, переменные передаются изолированно в рантайме)
 const GET_GOOD_QUERY = gql`
   query GetCategory($id: ID!) {
-    category(id: $id) { name }    # ✅ Переменная объявлена строго в AST
+    category(id: $id) { name }    # Верно: Переменная объявлена строго в AST
   }
 `;
 ```
@@ -436,7 +478,7 @@ export class BadUserList implements OnInit {
   private apollo = inject(Apollo);
 
   ngOnInit() {
-    this.apollo.watchQuery({ query: GET_USERS }).valueChanges.subscribe(); // ❌ Утечка памяти
+    this.apollo.watchQuery({ query: GET_USERS }).valueChanges.subscribe(); // Ошибка: Утечка памяти
   }
 }
 
@@ -445,7 +487,7 @@ export class GoodUserList {
   private apollo = inject(Apollo);
 
   readonly users$ = this.apollo.watchQuery({ query: GET_USERS }).valueChanges.pipe(
-    takeUntilDestroyed() // ✅ Безопасный жизненный цикл
+    takeUntilDestroyed() // Верно: Безопасный жизненный цикл
   );
 }
 ```

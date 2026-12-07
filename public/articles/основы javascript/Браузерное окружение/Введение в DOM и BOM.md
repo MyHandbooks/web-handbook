@@ -135,38 +135,108 @@ export async function copyToClipboard(textToCopy: string): Promise<boolean> {
 ### 2. Архитектура DOM-дерева: Наследование классов DOM-узлов
 Каждый элемент в DOM-дереве — это не просто абстрактный HTML-тег, а экземпляр сложной цепочки прототипного наследования. Ниже представлена иерархия классов, которую проходит стандартный элемент, например, кнопка `<button>`:
 
-```text
-         [ EventTarget ] (Базовый класс, позволяющий вешать события через addEventListener)
-                ▲
-                │
-            [ Node ]     (Определяет свойства древовидной структуры: parentNode, childNodes)
-                ▲
-                │
-           [ Element ]   (Добавляет работу с атрибутами, классами и querySelector)
-                ▲
-                │
-         [ HTMLElement ] (Добавляет инлайн-стили style, свойства textContent и innerHTML)
-                ▲
-                │
-    [ HTMLButtonElement ] (Реализует специфичное API кнопки: свойства disabled, type, form)
+```diagram
+{
+  "title": "Иерархия прототипного наследования DOM-узла <button>",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "event-target",
+      "label": "EventTarget",
+      "subtitle": "Базовый класс, позволяющий вешать события через addEventListener",
+      "badge": "Корень",
+      "status": "primary",
+      "connectorLabel": "наследует"
+    },
+    {
+      "id": "node",
+      "label": "Node",
+      "subtitle": "Определяет свойства древовидной структуры: parentNode, childNodes",
+      "status": "default",
+      "connectorLabel": "наследует"
+    },
+    {
+      "id": "element",
+      "label": "Element",
+      "subtitle": "Добавляет работу с атрибутами, классами и querySelector",
+      "status": "default",
+      "connectorLabel": "наследует"
+    },
+    {
+      "id": "html-element",
+      "label": "HTMLElement",
+      "subtitle": "Добавляет инлайн-стили style, свойства textContent и innerHTML",
+      "status": "default",
+      "connectorLabel": "наследует"
+    },
+    {
+      "id": "html-button-element",
+      "label": "HTMLButtonElement",
+      "subtitle": "Реализует специфичное API кнопки: свойства disabled, type, form",
+      "badge": "Экземпляр",
+      "status": "success"
+    }
+  ]
+}
 ```
 
 Благодаря этой иерархии любой HTML-элемент автоматически наследует методы работы с событиями от `EventTarget` и методы навигации по дереву от `Node`.
 
 ### 3. Схема взаимосвязи моделей в браузерном окружении
 
-```text
-                             Глобальный объект window (BOM)
-                                           │
-         ┌─────────────────────────────────┼─────────────────────────────────┐
-         ▼                                 ▼                                 ▼
-   Объект document (DOM)            Объекты окружения (BOM)         Методы JS (Core ES)
-         │                                 │                                 │
- [ HTML-документ ]                 - navigator                       - setTimeout()
- ├── <head>                        - location                        - Promise
- └── <body>                        - history                         - Object, Array
-      ├── <header>                 - screen                          - Symbol
-      └── <main>
+```compare
+{
+  "title": "Глобальный объект window (BOM) и его подсистемы",
+  "columns": 3,
+  "items": [
+    {
+      "id": "dom",
+      "title": "Объект document (DOM)",
+      "badge": "DOM",
+      "badgeVariant": "primary",
+      "subtitle": "HTML-документ в памяти",
+      "pros": [
+        "Содержит корневые разделы <head> и <body>",
+        "Управляет вложенными узлами (<header>, <main>)"
+      ],
+      "cons": [
+        "Недоступен до завершения парсинга HTML без defer или DOMContentLoaded"
+      ],
+      "whenToUse": "Поиск элементов, изменение разметки, классов и стилей"
+    },
+    {
+      "id": "bom",
+      "title": "Объекты окружения (BOM)",
+      "badge": "BOM",
+      "badgeVariant": "accent",
+      "subtitle": "Интерфейсы браузера",
+      "pros": [
+        "navigator — информация о браузере и системе",
+        "location и history — текущий URL и история переходов",
+        "screen — параметры экрана пользователя"
+      ],
+      "cons": [
+        "Поведение отдельных API зависит от браузера и разрешений"
+      ],
+      "whenToUse": "Навигация, работа с адресной строкой и средой запуска"
+    },
+    {
+      "id": "core-es",
+      "title": "Методы JS (Core ES)",
+      "badge": "ECMAScript",
+      "badgeVariant": "success",
+      "subtitle": "Стандартная библиотека языка",
+      "pros": [
+        "setTimeout() для отложенного выполнения",
+        "Promise, Object, Array, Symbol для логики и данных"
+      ],
+      "cons": [
+        "Не взаимодействует с разметкой напрямую без DOM API"
+      ],
+      "whenToUse": "Вычисления, структуры данных и асинхронные операции"
+    }
+  ]
+}
 ```
 
 ### 4. Детальный пошаговый разбор выполнения шаблона 1

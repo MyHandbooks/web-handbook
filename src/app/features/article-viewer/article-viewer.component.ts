@@ -1,16 +1,26 @@
 import {
   Component,
-  input,
-  inject,
-  signal,
+  ComponentRef,
+  ElementRef,
+  EnvironmentInjector,
+  OnDestroy,
+  ViewContainerRef,
+  afterRenderEffect,
   computed,
   effect,
+  inject,
+  input,
+  signal,
+  viewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ArticlesService } from '../../core/services/articles.service';
-import { MarkdownService } from '../../core/services/markdown.service';
+import { MarkdownService, MarkdownWidgetSlot } from '../../core/services/markdown.service';
+import { ComparisonMatrixComponent } from '../../shared/components/comparison-matrix/comparison-matrix';
+import { FlowDiagramComponent } from '../../shared/components/flow-diagram/flow-diagram';
+import { WIDGET_REGISTRY } from '../../shared/widgets/widget-registry';
 
 const SITE_TITLE = 'Web Handbook';
 const COPY_ICON_PATH =
@@ -25,7 +35,7 @@ const CHECK_ICON_PATH =
   styleUrl: './article-viewer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ArticleViewerComponent {
+export class ArticleViewerComponent implements OnDestroy {
   readonly category = input.required<string>();
   readonly subcategory = input.required<string>();
   readonly article = input.required<string>();
@@ -35,8 +45,13 @@ export class ArticleViewerComponent {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly titleService = inject(Title);
   private readonly router = inject(Router);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+
+  private readonly articleRoot = viewChild<ElementRef<HTMLElement>>('articleRoot');
 
   readonly htmlContent = signal<string>('');
+  readonly widgetSlots = signal<MarkdownWidgetSlot[]>([]);
   readonly trustedHtml = computed(() =>
     this.sanitizer.bypassSecurityTrustHtml(this.htmlContent()),
   );
@@ -44,6 +59,8 @@ export class ArticleViewerComponent {
   readonly errorMessage = signal<string | null>(null);
 
   private readonly copyResetTimers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>();
+  private mountedWidgetRefs: ComponentRef<unknown>[] = [];
+  private mountGeneration = 0;
 
   constructor() {
     effect(async () => {
@@ -57,6 +74,9 @@ export class ArticleViewerComponent {
         return;
       }
 
+      this.destroyMountedWidgets();
+      this.widgetSlots.set([]);
+      this.htmlContent.set('');
       this.isLoading.set(true);
       this.errorMessage.set(null);
 
@@ -87,15 +107,117 @@ export class ArticleViewerComponent {
         );
 
         const rendered = this.markdownService.render(markdown, articleNumber);
-        this.htmlContent.set(rendered);
+        this.widgetSlots.set(rendered.slots);
+        this.htmlContent.set(rendered.html);
         this.titleService.setTitle(`${location.name} — ${SITE_TITLE}`);
       } catch {
+        this.widgetSlots.set([]);
+        this.htmlContent.set('');
         this.errorMessage.set(`Не удалось загрузить статью "${location.name}".`);
         this.titleService.setTitle(SITE_TITLE);
       } finally {
         this.isLoading.set(false);
       }
     });
+
+    afterRenderEffect(() => {
+      const root = this.articleRoot()?.nativeElement;
+      const slots = this.widgetSlots();
+      const loading = this.isLoading();
+      this.htmlContent();
+
+      this.destroyMountedWidgets();
+
+      if (loading || !root || slots.length === 0) {
+        return;
+      }
+
+      const generation = this.mountGeneration;
+      void this.mountSlots(root, slots, generation);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroyMountedWidgets();
+  }
+
+  private destroyMountedWidgets(): void {
+    this.mountGeneration++;
+    for (const ref of this.mountedWidgetRefs) {
+      ref.destroy();
+    }
+    this.mountedWidgetRefs = [];
+  }
+
+  private async mountSlots(
+    root: HTMLElement,
+    slots: MarkdownWidgetSlot[],
+    generation: number,
+  ): Promise<void> {
+    for (const slot of slots) {
+      if (generation !== this.mountGeneration) {
+        return;
+      }
+
+      const placeholder = root.querySelector(`[data-slot-id="${slot.id}"]`);
+      if (!placeholder) {
+        continue;
+      }
+
+      if (slot.kind === 'diagram') {
+        const ref = this.viewContainerRef.createComponent(FlowDiagramComponent, {
+          environmentInjector: this.environmentInjector,
+        });
+        ref.setInput('nodes', slot.data.nodes);
+        if (slot.data.direction) {
+          ref.setInput('direction', slot.data.direction);
+        }
+        if (slot.data.title) {
+          ref.setInput('title', slot.data.title);
+        }
+        placeholder.replaceChildren(ref.location.nativeElement);
+        ref.changeDetectorRef.detectChanges();
+        this.mountedWidgetRefs.push(ref);
+        continue;
+      }
+
+      if (slot.kind === 'compare') {
+        const ref = this.viewContainerRef.createComponent(ComparisonMatrixComponent, {
+          environmentInjector: this.environmentInjector,
+        });
+        ref.setInput('items', slot.data.items);
+        if (slot.data.title) {
+          ref.setInput('title', slot.data.title);
+        }
+        if (slot.data.columns !== undefined) {
+          ref.setInput('columns', slot.data.columns);
+        }
+        placeholder.replaceChildren(ref.location.nativeElement);
+        ref.changeDetectorRef.detectChanges();
+        this.mountedWidgetRefs.push(ref);
+        continue;
+      }
+
+      const loader = WIDGET_REGISTRY[slot.widgetId];
+      if (!loader) {
+        continue;
+      }
+
+      try {
+        const componentType = await loader();
+        if (generation !== this.mountGeneration) {
+          return;
+        }
+        const ref = this.viewContainerRef.createComponent(componentType, {
+          environmentInjector: this.environmentInjector,
+        });
+        placeholder.replaceChildren(ref.location.nativeElement);
+        ref.changeDetectorRef.detectChanges();
+        this.mountedWidgetRefs.push(ref);
+      } catch {
+        // Keep placeholder empty if lazy widget fails to load
+      }
+    }
   }
 
   protected onContentClick(event: Event): void {

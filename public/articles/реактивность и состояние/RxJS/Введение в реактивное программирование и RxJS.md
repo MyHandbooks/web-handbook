@@ -153,16 +153,48 @@ export class ModernCounter {
 ### 1. Архитектурная физика реактивных потоков (Observable)
 Потоки в RxJS делятся на две фундаментальные категории — холодные (Cold) и горячие (Hot):
 
-```text
-Холодный Observable (Unicast: Каждому подписчику — свой изолированный запуск)
-  Observable (interval) ───► [Подписчик A: 0 ... 1 ... 2]
-  Observable (interval) ───► [Подписчик B: (подписался позже) 0 ... 1]
-
-Горячий Subject (Multicast: Один общий источник, трансляция на всех)
-                            ┌───► [Подписчик A: получает 2 ... 3]
-  Данные ───► Subject (2) ──┼───► [Подписчик B: (подписался позже) получает 2 ... 3]
-                            └───► [Подписчик C: получает 2 ... 3]
+```compare
+{
+  "title": "Холодные (Cold) vs Горячие (Hot) потоки в RxJS",
+  "columns": 2,
+  "items": [
+    {
+      "id": "cold-observable",
+      "title": "Холодный Observable",
+      "badge": "Unicast",
+      "badgeVariant": "primary",
+      "subtitle": "Каждому подписчику — свой изолированный запуск",
+      "pros": [
+        "Ленивый запуск: вычисления начинаются только после subscribe()",
+        "Изолированный источник (Producer) для каждого подписчика",
+        "Подписчик B получает всю последовательность с самого начала (0, 1, ...)"
+      ],
+      "cons": [
+        "Дублирование побочных эффектов (например, повторные HTTP-запросы) при нескольких подписках"
+      ],
+      "whenToUse": "Одиночные HTTP-запросы (HttpClient.get), таймеры и потоки, где каждому потребителю нужна своя независимая копия данных."
+    },
+    {
+      "id": "hot-subject",
+      "title": "Горячий Subject",
+      "badge": "Multicast",
+      "badgeVariant": "accent",
+      "subtitle": "Один общий источник, трансляция на всех",
+      "pros": [
+        "Единый разделяемый источник данных для всех подписчиков (A, B, C)",
+        "События генерируются независимо от наличия активных подписчиков",
+        "Отсутствие дублирования сетевых вызовов и вычислений"
+      ],
+      "cons": [
+        "Поздние подписчики (B, C) пропускают значения, испущенные до момента подписки"
+      ],
+      "whenToUse": "События UI, WebSocket-соединения, глобальное состояние (BehaviorSubject) и шины событий."
+    }
+  ]
+}
 ```
+
+:::widget rxjs-marble
 
 *   **Холодные потоки (Unicast)**: Ленивы по своей природе и не начинают производить данные до появления подписчика (`subscribe`). При каждой новой подписке запускается изолированный независимый источник данных (Producer). Классический пример — `HttpClient.get()` в Angular: если три компонента подпишутся на один поток запроса, браузер выполнит три независимых сетевых запроса к серверу.
 *   **Горячие потоки (Multicast)**: Производят данные независимо от наличия активных подписчиков. Все подписчики делят один и тот же источник данных в реальном времени. Пример — события движения мыши, Websocket-соединение или экземпляры классов `Subject`. Подписчики, подключившиеся позже, упустят ранее сгенерированные события и будут получать только новые фреймы данных.
@@ -199,7 +231,7 @@ export class ModernCounter {
 // ПЛОХО (Стрим продолжит работать в фоновом режиме вечно, удерживая компонент в памяти)
 export class BadCounter implements OnInit {
   ngOnInit() {
-    interval(1000).subscribe(val => console.log(val)); // ❌ Утечка памяти!
+    interval(1000).subscribe(val => console.log(val)); // Ошибка: Утечка памяти!
   }
 }
 
@@ -209,7 +241,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class GoodCounter implements OnInit {
   ngOnInit() {
     interval(1000).pipe(
-      takeUntilDestroyed() // ✅ Безопасно, подписка уничтожится автоматически
+      takeUntilDestroyed() // Верно: Безопасно, подписка уничтожится автоматически
     ).subscribe(val => console.log(val));
   }
 }
@@ -224,13 +256,13 @@ export class GoodCounter implements OnInit {
 // ПЛОХО (Первая ошибка сети полностью убьет поток ввода, поиск перестанет работать навсегда)
 readonly search$ = this.control.valueChanges.pipe(
   switchMap(q => this.http.get(`/api/search?q=${q}`)),
-  catchError(() => of([])) // ❌ Убивает внешний стрим
+  catchError(() => of([])) // Ошибка: Убивает внешний стрим
 );
 
 // ХОРОШО (Сбой изолирован во внутреннем потоке, внешний стрим ввода продолжает функционировать)
 readonly searchSafe$ = this.control.valueChanges.pipe(
   switchMap(q => this.http.get(`/api/search?q=${q}`).pipe(
-    catchError(() => of([])) // ✅ Внутренний catchError защищает внешний стрим
+    catchError(() => of([])) // Верно: Внутренний catchError защищает внешний стрим
   ))
 );
 ```
@@ -243,7 +275,7 @@ readonly searchSafe$ = this.control.valueChanges.pipe(
 ```typescript
 // ПЛОХО (Любой компонент может вызвать .next() и перезаписать состояние темы в обход логики сервиса)
 export class BadThemeService {
-  readonly themeState$ = new BehaviorSubject<string>('light'); // ❌ Нарушение инкапсуляции
+  readonly themeState$ = new BehaviorSubject<string>('light'); // Ошибка: Нарушение инкапсуляции
 }
 
 // ХОРОШО (Компоненты могут только подписываться на поток текущей темы через currentTheme$)
@@ -251,6 +283,6 @@ export class GoodThemeService {
   private readonly themeState$ = new BehaviorSubject<string>('light');
   
   //asObservable() скрывает методы записи .next(), оставляя только методы чтения
-  readonly currentTheme$ = this.themeState$.asObservable(); // ✅ Строгая инкапсуляция
+  readonly currentTheme$ = this.themeState$.asObservable(); // Верно: Строгая инкапсуляция
 }
 ```

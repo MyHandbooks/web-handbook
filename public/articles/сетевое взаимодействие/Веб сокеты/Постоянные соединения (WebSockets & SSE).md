@@ -458,23 +458,37 @@ export class ChatRoom implements OnInit, OnDestroy {
 ### 1. Как устроен процесс переключения протокола (Handshake) в WebSockets
 Протокол WebSockets (`ws` / `wss`) работает по собственной схеме передачи фреймов поверх TCP, но инициация соединения всегда выполняется по стандартным портам веб-трафика (`80` или `443`), чтобы обойти сетевые экраны (Firewalls) и прокси-серверы.
 
-```text
-Клиент (Браузер)                                          Сервер (Бэкенд)
-       │                                                         │
-       ├─────────────── 1. HTTP GET (Request Upgrade) ──────────►│
-       │    Headers:                                             │
-       │    Upgrade: websocket                                   │
-       │    Connection: Upgrade                                  │
-       │    Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==          │
-       │                                                         │
-       │◄────────────── 2. HTTP 101 Switching Protocols ─────────┤
-       │    Headers:                                             │
-       │    Upgrade: websocket                                   │
-       │    Connection: Upgrade                                  │
-       │    Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=   │
-       │                                                         │
-       │◄────────────── 3. Бинарный TCP-канал открыт ───────────►│ (Двунаправленные фреймы)
+```diagram
+{
+  "title": "Переключение протокола (WebSocket Handshake)",
+  "direction": "horizontal",
+  "nodes": [
+    {
+      "id": "ws-upgrade-req",
+      "label": "1. HTTP GET (Request Upgrade)",
+      "subtitle": "Upgrade: websocket, Connection: Upgrade, Sec-WebSocket-Key",
+      "badge": "Client",
+      "status": "primary"
+    },
+    {
+      "id": "ws-upgrade-res",
+      "label": "2. HTTP 101 Switching Protocols",
+      "subtitle": "Upgrade: websocket, Sec-WebSocket-Accept (SHA-1 хэш ключа)",
+      "badge": "Server",
+      "status": "accent"
+    },
+    {
+      "id": "ws-tcp-open",
+      "label": "3. Бинарный TCP-канал открыт",
+      "subtitle": "Постоянные двунаправленные фреймы с заголовком 2–10 байт",
+      "badge": "Full-Duplex",
+      "status": "success"
+    }
+  ]
+}
 ```
+
+:::widget realtime-transport
 
 **Шаги установления соединения (Handshake):**
 1.  **Запрос на переключение**: Браузер отправляет стандартный HTTP GET запрос. Ключевыми являются заголовки:
@@ -528,7 +542,7 @@ private zone = inject(NgZone);
 this.zone.runOutsideAngular(() => {
   this.socket.onmessage = (event) => {
     this.zone.run(() => {
-      this.dataSignal.set(event.data); // ✅ Обновит только OnPush компонент
+      this.dataSignal.set(event.data); // Верно: Обновит только OnPush компонент
     });
   };
 });
@@ -544,7 +558,7 @@ this.zone.runOutsideAngular(() => {
 export class BadChat {
   private wsService = inject(WsService);
   ngOnInit() {
-    this.wsService.connectToSocket('wss://...').subscribe(); // ❌ Утечка сокета
+    this.wsService.connectToSocket('wss://...').subscribe(); // Ошибка: Утечка сокета
   }
 }
 ```
@@ -556,12 +570,12 @@ export class BadChat {
 
 ```typescript
 // ПЛОХО (Невозможно передать токен авторизации в заголовках стандартного EventSource)
-const es = new EventSource('/api/sse'); // ❌ Упадет с 401
+const es = new EventSource('/api/sse'); // Ошибка: Упадет с 401
 
 // ХОРОШО (Способ А: Передача токена через Cookie-файлы за счет включения withCredentials)
-const esCredentials = new EventSource('/api/sse', { withCredentials: true }); // ✅ Сработает, если настроены Cookies
+const esCredentials = new EventSource('/api/sse', { withCredentials: true }); // Верно: Сработает, если настроены Cookies
 
 // ХОРОШО (Способ Б: Передача токена через Query-параметры URL)
 const token = 'jwt_token_value';
-const esQuery = new EventSource(`/api/sse?auth_token=${encodeURIComponent(token)}`); // ✅ Передача в URL
+const esQuery = new EventSource(`/api/sse?auth_token=${encodeURIComponent(token)}`); // Верно: Передача в URL
 ```

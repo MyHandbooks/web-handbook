@@ -228,29 +228,73 @@ export class ProfileViewer implements OnInit { // Класс очищен от �
 ### 1. Архитектурная композиция функциональных интерцепторов (Middleware Chain)
 Функциональные интерцепторы используют паттерн проектирования **«Цепочка обязанностей» (Chain of Responsibility)**. При инициализации приложения Angular собирает все зарегистрированные функции в единую цепочку вложенных вызовов.
 
-```text
- [ Вызов HttpClient.get() ] 
-             │
-             ▼
- [ HttpInterceptorFn 1 (Auth) ] ──► Клонирует HttpRequest, добавляет Header
-             │
-             ▼
- [ HttpInterceptorFn 2 (Error) ] ──► Регистрирует catchError в цепочке RxJS
-             │
-             ▼
- [ HttpBackend (HttpXhrBackend) ] ──► Преобразует HttpRequest в нативный XMLHttpHandler
-             │
-             ├──────────────────────► Сетевой запрос на бэкенд
-             │◄────────────────────── Сетевой ответ от бэкенда (200 OK / JSON)
-             ▼
- [ HttpInterceptorFn 2 (Error) ] ──► Проверяет отсутствие ошибок в HttpResponse
-             │
-             ▼
- [ HttpInterceptorFn 1 (Auth) ] ──► Пропускает ответ дальше без изменений
-             │
-             ▼
- [ Обратный колбэк в .subscribe() ] ──► Получение десериализованного JSON
+```diagram
+{
+  "title": "Композиция функциональных интерцепторов (Middleware Chain)",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "httpclient-get",
+      "label": "Вызов HttpClient.get()",
+      "subtitle": "Запуск цепочки перехватчиков при подписке",
+      "badge": "Client",
+      "status": "primary"
+    },
+    {
+      "id": "auth-out",
+      "label": "HttpInterceptorFn 1 (Auth)",
+      "subtitle": "Клонирует HttpRequest, добавляет заголовок Authorization",
+      "badge": "Outbound",
+      "status": "accent"
+    },
+    {
+      "id": "error-out",
+      "label": "HttpInterceptorFn 2 (Error)",
+      "subtitle": "Регистрирует оператор catchError в цепочке RxJS",
+      "badge": "Outbound",
+      "status": "accent"
+    },
+    {
+      "id": "backend",
+      "label": "HttpBackend (HttpXhrBackend)",
+      "subtitle": "Преобразует HttpRequest в нативный XMLHttpHandler",
+      "badge": "Transport",
+      "status": "warning",
+      "connectorLabel": "Сетевой запрос на бэкенд"
+    },
+    {
+      "id": "network-res",
+      "label": "Сетевой ответ от бэкенда (200 OK / JSON)",
+      "subtitle": "Поток событий возвращается вверх по цепочке",
+      "badge": "Network",
+      "status": "default"
+    },
+    {
+      "id": "error-in",
+      "label": "HttpInterceptorFn 2 (Error)",
+      "subtitle": "Проверяет отсутствие ошибок в HttpResponse",
+      "badge": "Inbound",
+      "status": "accent"
+    },
+    {
+      "id": "auth-in",
+      "label": "HttpInterceptorFn 1 (Auth)",
+      "subtitle": "Пропускает ответ дальше без изменений",
+      "badge": "Inbound",
+      "status": "accent"
+    },
+    {
+      "id": "subscribe",
+      "label": "Обратный колбэк в .subscribe()",
+      "subtitle": "Получение десериализованного JSON",
+      "badge": "Done",
+      "status": "success"
+    }
+  ]
+}
 ```
+
+:::widget http-pipeline
 
 Когда вы вызываете метод `next(req)` внутри перехватчика, вы не просто передаете запрос дальше по цепочке — вы возвращаете поток `Observable<HttpEvent<unknown>>`. Это дает интерцепторам уникальную возможность перехватывать и изменять данные ответа сервера на обратном пути движения потока (из сети к компоненту). Для этого используются стандартные RxJS-операторы (`tap`, `map`, `catchError`), висящие в трубе `pipe()` после вызова `next(req)`.
 

@@ -1,0 +1,118 @@
+<section class="http-pipeline" aria-label="Интерактивная схема конвейера Angular HttpClient">
+  <header class="http-pipeline-header">
+    <div>
+      <h3 class="http-pipeline-title">Конвейер HTTP-запроса и интерцепторов</h3>
+      <p class="http-pipeline-subtitle">{{ currentScenario().summary }}</p>
+    </div>
+
+    <div class="http-pipeline-controls" role="group" aria-label="Управление анимацией">
+      <button
+        type="button"
+        class="pipeline-btn pipeline-btn--primary"
+        (click)="togglePlay()"
+        [attr.aria-pressed]="isPlaying()"
+      >
+        {{ isPlaying() ? 'Пауза' : isLastStep() ? 'Повторить' : 'Запуск' }}
+      </button>
+      <button type="button" class="pipeline-btn" (click)="nextStep()">Шаг</button>
+      <button type="button" class="pipeline-btn" (click)="reset()">Сброс</button>
+    </div>
+  </header>
+
+  <div class="http-pipeline-scenarios" role="tablist" aria-label="Сценарии HTTP-запроса">
+    @for (scenario of scenarios; track scenario.id) {
+      <button
+        type="button"
+        role="tab"
+        class="scenario-tab"
+        [class.scenario-tab--active]="scenario.id === selectedScenarioId()"
+        [attr.aria-selected]="scenario.id === selectedScenarioId()"
+        (click)="selectScenario(scenario.id)"
+      >
+        {{ scenario.label }}
+      </button>
+    }
+  </div>
+
+  <div class="pipeline-stage">
+    <div class="pipeline-packet-rail" aria-hidden="true">
+      <div class="pipeline-rail-line"></div>
+      <div
+        class="pipeline-packet"
+        [class]="'pipeline-packet pipeline-packet--' + currentStep().packetTone + ' pipeline-packet--' + currentStep().direction"
+        [style.left.%]="packetPositionPercent()"
+      >
+        <span class="pipeline-packet-dot"></span>
+        <span class="pipeline-packet-label">{{ currentStep().packetLabel }}</span>
+      </div>
+    </div>
+
+    <ol class="pipeline-nodes" aria-label="Узлы обработки запроса">
+      @for (node of nodes; track node.id; let idx = $index) {
+        <li
+          class="pipeline-node"
+          [class.pipeline-node--active]="idx === currentStep().activeNodeIndex"
+          [class.pipeline-node--visited]="idx < currentStep().activeNodeIndex"
+          [attr.data-tone]="idx === currentStep().activeNodeIndex ? currentStep().packetTone : null"
+        >
+          <span class="pipeline-node-role">{{ node.role }}</span>
+          <span class="pipeline-node-label">{{ node.label }}</span>
+          <span class="pipeline-node-subtitle">{{ node.subtitle }}</span>
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="pipeline-progress" role="group" aria-label="Шаги сценария">
+    @for (step of currentScenario().steps; track step.id; let idx = $index) {
+      <button
+        type="button"
+        class="progress-dot"
+        [class.progress-dot--active]="idx === stepIndex()"
+        [class.progress-dot--done]="idx < stepIndex()"
+        [attr.aria-label]="'Перейти к шагу ' + (idx + 1)"
+        [attr.aria-current]="idx === stepIndex() ? 'step' : null"
+        (click)="jumpToStep(idx)"
+      >
+        {{ idx + 1 }}
+      </button>
+    }
+  </div>
+
+  <div class="pipeline-inspector" aria-live="polite">
+    <div class="inspector-main">
+      <div class="inspector-meta">
+        <span class="inspector-step-count">Шаг {{ stepIndex() + 1 }} из {{ totalSteps() }}</span>
+        <span class="inspector-status" [class]="'inspector-status inspector-status--' + currentStep().packetTone">
+          {{ currentStep().statusBadge }}
+        </span>
+      </div>
+
+      <h4 class="inspector-title">{{ currentStep().title }}</h4>
+      <p class="inspector-description">{{ currentStep().description }}</p>
+
+      @if (currentStep().codeHint) {
+        <pre class="inspector-code"><code>{{ currentStep().codeHint }}</code></pre>
+      }
+    </div>
+
+    <div class="inspector-headers">
+      <div class="inspector-headers-head">
+        <span class="inspector-method">{{ currentStep().method }}</span>
+        <span class="inspector-url">{{ currentStep().url }}</span>
+      </div>
+
+      <ul class="header-list" aria-label="Заголовки и метаданные">
+        @for (header of currentStep().headers; track header.name) {
+          <li
+            class="header-item"
+            [class]="'header-item header-item--' + (header.highlight ?? 'default')"
+          >
+            <span class="header-name">{{ header.name }}:</span>
+            <span class="header-value">{{ header.value }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

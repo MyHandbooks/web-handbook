@@ -1,0 +1,437 @@
+@use '../../../../styles/variables' as *;
+
+.di-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: $radius-lg;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  box-shadow: $shadow-sm;
+  color: $color-gray-800;
+  font-family: $font-main;
+}
+
+.di-widget__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.di-widget__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.di-widget__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: $color-gray-600;
+}
+
+.di-widget__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.di-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.48rem 0.9rem;
+  border-radius: $radius-md;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color $transition-fast, border-color $transition-fast, color $transition-fast,
+    transform $transition-fast;
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    background-color: var(--btn-primary-bg);
+    color: var(--metrics-strong);
+
+    &:hover:not(:disabled) {
+      background-color: $color-primary-hover;
+    }
+  }
+
+  &--ghost {
+    background-color: $color-gray-50;
+    border-color: $color-gray-200;
+    color: $color-gray-700;
+
+    &:hover:not(:disabled) {
+      background-color: $color-gray-100;
+      border-color: $color-gray-300;
+    }
+  }
+}
+
+.di-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.di-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.di-control-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $color-gray-700;
+
+  code {
+    font-family: $font-code;
+    color: var(--code-property);
+    background-color: $color-gray-100;
+    padding: 0.08rem 0.35rem;
+    border-radius: $radius-sm;
+  }
+}
+
+.di-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.di-pill {
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid $color-gray-200;
+  background-color: $color-gray-50;
+  color: $color-gray-700;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color $transition-fast, border-color $transition-fast, color $transition-fast;
+
+  &--code {
+    font-family: $font-code;
+  }
+
+  &:hover {
+    border-color: $color-primary;
+    background-color: $color-primary-light;
+    color: $color-primary-dark;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+
+  &--active {
+    border-color: $color-primary;
+    background-color: var(--nav-active-bg);
+    color: var(--nav-active-text);
+  }
+}
+
+.di-code-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: $radius-md;
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+}
+
+.di-code-hint__snippet {
+  font-family: $font-code;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.16rem 0.5rem;
+  border-radius: $radius-sm;
+  background-color: var(--code-surface);
+  color: var(--code-surface-text);
+  border: 1px solid $color-gray-200;
+}
+
+.di-code-hint__desc {
+  font-size: 0.84rem;
+  color: $color-gray-600;
+}
+
+.di-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.di-tree {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem;
+  border-radius: $radius-md;
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+}
+
+.di-node {
+  padding: 0.65rem 0.85rem;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  border: 2px solid $color-gray-200;
+  transition: border-color $transition-normal, background-color $transition-normal,
+    transform $transition-fast, box-shadow $transition-normal;
+
+  &--checking {
+    border-color: $color-primary;
+    background-color: $color-primary-light;
+    box-shadow: $shadow-md;
+    transform: translateX(3px);
+  }
+
+  &--missed {
+    border-color: $color-warning;
+    background-color: $color-warning-light;
+  }
+
+  &--skipped {
+    border-style: dashed;
+    border-color: $color-gray-300;
+    opacity: 0.72;
+  }
+
+  &--found {
+    border-color: $color-success;
+    background-color: $color-success-light;
+    box-shadow: $shadow-md;
+  }
+
+  &--error {
+    border-color: $color-danger;
+    background-color: $color-danger-light;
+    box-shadow: $shadow-md;
+  }
+}
+
+.di-node__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.di-node__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.di-node__name {
+  font-family: $font-code;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.di-node__kind {
+  font-size: 0.75rem;
+  color: $color-gray-600;
+}
+
+.di-node__badges {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.di-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+
+  &--provider {
+    font-family: $font-code;
+    background-color: $color-teal-light;
+    color: $color-teal-dark;
+    border: 1px solid $color-teal-100;
+  }
+
+  &--checking {
+    background-color: $color-primary-100;
+    color: $color-primary-dark;
+  }
+
+  &--skipped {
+    background-color: $color-gray-100;
+    color: $color-gray-600;
+  }
+
+  &--missed {
+    background-color: $color-warning-100;
+    color: $color-warning-deep;
+  }
+
+  &--found {
+    background-color: $color-success-100;
+    color: $color-success-dark;
+  }
+
+  &--error {
+    background-color: $color-danger-100;
+    color: $color-danger-dark;
+  }
+}
+
+.di-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 1.45rem;
+  color: $color-gray-500;
+  font-size: 0.72rem;
+  transition: color $transition-fast;
+
+  &--active {
+    color: $color-primary;
+    font-weight: 600;
+  }
+}
+
+.di-arrow__line {
+  width: 2px;
+  height: 100%;
+  background-color: currentColor;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    border-top: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+}
+
+.di-arrow__label {
+  font-size: 0.72rem;
+}
+
+.di-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.di-result {
+  padding: 0.85rem 1rem;
+  border-radius: $radius-md;
+  border: 1px solid $color-gray-200;
+
+  &--pending {
+    background-color: $color-gray-50;
+  }
+
+  &--found {
+    background-color: $color-success-light;
+    border-color: $color-success;
+    color: $color-success-dark;
+  }
+
+  &--null {
+    background-color: $color-warning-light;
+    border-color: $color-warning;
+    color: $color-warning-deep;
+  }
+
+  &--error {
+    background-color: $color-danger-light;
+    border-color: $color-danger;
+    color: $color-danger-dark;
+  }
+}
+
+.di-result__title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.di-result__detail {
+  margin-top: 0.25rem;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.di-log {
+  padding: 0.85rem 1rem;
+  border-radius: $radius-md;
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+}
+
+.di-log__header {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: $color-gray-600;
+  margin-bottom: 0.5rem;
+}
+
+.di-log__empty {
+  margin: 0;
+  font-size: 0.83rem;
+  color: $color-gray-500;
+}
+
+.di-log__list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.di-log__item {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: $color-gray-700;
+}
+
+@media (max-width: 768px) {
+  .di-workspace {
+    grid-template-columns: 1fr;
+  }
+}

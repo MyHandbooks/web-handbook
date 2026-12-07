@@ -167,6 +167,15 @@
     box-shadow: $shadow-sm;
   }
 
+  .article-widget-slot {
+    display: block;
+    margin: 1.5rem 0;
+
+    &:empty {
+      display: none;
+    }
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;

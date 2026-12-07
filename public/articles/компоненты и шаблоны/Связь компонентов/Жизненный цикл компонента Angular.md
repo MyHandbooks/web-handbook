@@ -202,29 +202,68 @@ export class Profile implements OnInit {
 ### 1. Иерархическая хронология выполнения хуков жизненного цикла
 При инициализации и последующих циклах проверки изменений Angular последовательно вызывает строго определенные методы класса.
 
-```text
-    [ Создание экземпляра класса (constructor) ]
-                        │
-                        ▼
-         [ ngOnChanges (при наличии Inputs) ]
-                        │
-                        ▼
-                  [ ngOnInit ]
-                        │
-                        ▼
-                  [ ngDoCheck ]
-                        │
-            ┌───────────┴───────────┐
-            ▼                       ▼
-    [ ngAfterContentInit ]   [ ngAfterViewInit ]
-            │                       │
-            ▼                       ▼
-  [ ngAfterContentChecked ] [ ngAfterViewChecked ]
-            │                       │
-            └───────────┬───────────┘
-                        │ (При уничтожении компонента)
-                        ▼
-                  [ ngOnDestroy / DestroyRef ]
+```diagram
+{
+  "title": "Иерархическая хронология выполнения хуков жизненного цикла",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "constructor",
+      "label": "Создание экземпляра класса (constructor)",
+      "subtitle": "Инициализация полей и контекст inject()",
+      "badge": "Шаг 1",
+      "status": "default",
+      "connectorLabel": "При наличии Inputs"
+    },
+    {
+      "id": "ng-on-changes",
+      "label": "ngOnChanges",
+      "subtitle": "Срабатывает при первом связывании и каждом изменении Inputs",
+      "badge": "Шаг 2",
+      "status": "primary",
+      "connectorLabel": "Однократно после Inputs"
+    },
+    {
+      "id": "ng-on-init",
+      "label": "ngOnInit",
+      "subtitle": "Первичная настройка стейта компонента",
+      "badge": "Шаг 3",
+      "status": "primary",
+      "connectorLabel": "Каждый цикл проверки"
+    },
+    {
+      "id": "ng-do-check",
+      "label": "ngDoCheck",
+      "subtitle": "Кастомная проверка изменений",
+      "badge": "Шаг 4",
+      "status": "accent",
+      "connectorLabel": "Проекция внешнего контента"
+    },
+    {
+      "id": "after-content",
+      "label": "ngAfterContentInit -> ngAfterContentChecked",
+      "subtitle": "Инициализация и проверка проецируемого контента (<ng-content>)",
+      "badge": "Шаг 5",
+      "status": "default",
+      "connectorLabel": "Рендеринг шаблона компонента"
+    },
+    {
+      "id": "after-view",
+      "label": "ngAfterViewInit -> ngAfterViewChecked",
+      "subtitle": "Инициализация и проверка собственного View и дочерних элементов",
+      "badge": "Шаг 6",
+      "status": "success",
+      "connectorLabel": "При уничтожении компонента"
+    },
+    {
+      "id": "ng-on-destroy",
+      "label": "ngOnDestroy / DestroyRef",
+      "subtitle": "Очистка подписок, таймеров и освобождение ресурсов",
+      "badge": "Финал",
+      "status": "warning"
+    }
+  ]
+}
 ```
 
 *   **`ngOnChanges`**: Срабатывает до `ngOnInit` и вызывается каждый раз, когда меняются входные свойства (`@Input` или сигнальные входы `input()`). Получает объект изменений `SimpleChanges`.

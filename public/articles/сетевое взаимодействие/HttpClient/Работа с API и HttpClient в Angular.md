@@ -236,29 +236,73 @@ export class UserList {
 ### 1. Жизненный цикл HTTP-запроса через цепочку перехватчиков (Middleware Chain)
 Каждый запрос, инициируемый через `HttpClient`, проходит через динамически выстраиваемую цепочку обработчиков. В основе этой архитектуры лежит паттерн «Цепочка обязанностей» (Chain of Responsibility).
 
-```text
- [ Вызов HttpClient.get() ] 
-             │
-             ▼
- [ HttpInterceptorFn 1 (Auth) ] ──► Клонирует HttpRequest, добавляет Header
-             │
-             ▼
- [ HttpInterceptorFn 2 (Logger) ] ──► Засекает время старта запроса
-             │
-             ▼
- [ HttpBackend (HttpXhrBackend) ] ──► Преобразует HttpRequest в нативный XMLHttpHandler/Fetch
-             │
-             ├──────────────────────► Сетевой запрос на бэкенд (через прокси/DNS)
-             │◄────────────────────── Сетевой ответ от бэкенда (200 OK / JSON)
-             ▼
- [ HttpInterceptorFn 2 (Logger) ] ──► Вычисляет и логирует время выполнения
-             │
-             ▼
- [ HttpInterceptorFn 1 (Auth) ] ──► Пропускает ответ дальше
-             │
-             ▼
- [ Обратный колбэк в .subscribe() ] ──► Получение десериализованного JSON
+```diagram
+{
+  "title": "Жизненный цикл HTTP-запроса через цепочку перехватчиков",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "httpclient-call",
+      "label": "Вызов HttpClient.get()",
+      "subtitle": "Инициация ленивого Observable-потока при подписке",
+      "badge": "Client",
+      "status": "primary"
+    },
+    {
+      "id": "interceptor-auth-out",
+      "label": "HttpInterceptorFn 1 (Auth)",
+      "subtitle": "Клонирует HttpRequest и добавляет заголовок Authorization",
+      "badge": "Outbound",
+      "status": "accent"
+    },
+    {
+      "id": "interceptor-logger-out",
+      "label": "HttpInterceptorFn 2 (Logger)",
+      "subtitle": "Засекает время старта запроса",
+      "badge": "Outbound",
+      "status": "accent"
+    },
+    {
+      "id": "http-backend",
+      "label": "HttpBackend (HttpXhrBackend)",
+      "subtitle": "Преобразует HttpRequest в нативный XMLHttpRequest / Fetch",
+      "badge": "Transport",
+      "status": "warning",
+      "connectorLabel": "Сетевой запрос на бэкенд (прокси/DNS)"
+    },
+    {
+      "id": "backend-response",
+      "label": "Ответ бэкенда (200 OK / JSON)",
+      "subtitle": "Данные возвращаются в поток Observable<HttpEvent>",
+      "badge": "Network",
+      "status": "default"
+    },
+    {
+      "id": "interceptor-logger-in",
+      "label": "HttpInterceptorFn 2 (Logger)",
+      "subtitle": "Вычисляет и логирует время выполнения",
+      "badge": "Inbound",
+      "status": "accent"
+    },
+    {
+      "id": "interceptor-auth-in",
+      "label": "HttpInterceptorFn 1 (Auth)",
+      "subtitle": "Пропускает ответ дальше по цепочке",
+      "badge": "Inbound",
+      "status": "accent"
+    },
+    {
+      "id": "subscribe-callback",
+      "label": "Обратный колбэк в .subscribe()",
+      "subtitle": "Получение десериализованного JSON в компоненте",
+      "badge": "Done",
+      "status": "success"
+    }
+  ]
+}
 ```
+
+:::widget http-pipeline
 
 Когда регистрируются функциональные интерцепторы через `withInterceptors([...])`, Angular оборачивает каждую функцию-перехватчик в логическую цепочку вызовов. 
 *   Каждый интерцептор принимает аргумент `req` (текущий иммутабельный запрос) и `next` (ссылка на следующую функцию в цепочке).
@@ -297,14 +341,14 @@ export class UserList {
 ```typescript
 // ПЛОХО (Прямая мутация приведет к TypeError в рантайме)
 export const badInterceptor: HttpInterceptorFn = (req, next) => {
-  req.headers.set('X-Custom-Header', 'Value'); // ❌ Прямая мутация не сработает
+  req.headers.set('X-Custom-Header', 'Value'); // Ошибка: Прямая мутация не сработает
   return next(req);
 };
 
 // ХОРОШО (Использование метода clone для иммутабельной модификации)
 export const goodInterceptor: HttpInterceptorFn = (req, next) => {
   const secureReq = req.clone({
-    headers: req.headers.set('X-Custom-Header', 'Value') // ✅ Безопасный клон запроса
+    headers: req.headers.set('X-Custom-Header', 'Value') // Верно: Безопасный клон запроса
   });
   return next(secureReq);
 };
@@ -321,7 +365,7 @@ export const badAuthInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error) => {
       if (error.status === 401) {
-        return refreshAccessToken().pipe( // ❌ Рекурсивный вызов без проверки URL
+        return refreshAccessToken().pipe( // Ошибка: Рекурсивный вызов без проверки URL
           switchMap(() => next(req))
         );
       }
@@ -366,13 +410,13 @@ export const goodAuthInterceptor: HttpInterceptorFn = (req, next) => {
 // ПЛОХО (При первой ошибке сети внешний поток search$ умрет навсегда)
 readonly search$ = this.searchControl.valueChanges.pipe(
   switchMap(query => this.apiService.getUsersByPage(query, 1)),
-  catchError(() => of([])) // ❌ Внешний catchError убивает стрим при первой ошибке
+  catchError(() => of([])) // Ошибка: Внешний catchError убивает стрим при первой ошибке
 );
 
 // ХОРОШО (Локализация ошибки внутри switchMap сохраняет жизнеспособность внешнего потока)
 readonly searchSafe$ = this.searchControl.valueChanges.pipe(
   switchMap(query => this.apiService.getUsersByPage(query, 1).pipe(
-    catchError(() => of([])) // ✅ Внутренний catchError изолирует ошибку, стрим продолжает жить
+    catchError(() => of([])) // Верно: Внутренний catchError изолирует ошибку, стрим продолжает жить
   ))
 );
 ```

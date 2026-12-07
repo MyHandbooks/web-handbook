@@ -1,0 +1,145 @@
+<section class="rxjs-widget" aria-label="Интерактивная диаграмма операторов RxJS">
+  <header class="rxjs-widget__header">
+    <div>
+      <h3 class="rxjs-widget__title">Операторы высшего порядка RxJS</h3>
+      <p class="rxjs-widget__subtitle">{{ currentMeta().title }}</p>
+    </div>
+
+    <div class="rxjs-widget__actions">
+      <button
+        type="button"
+        class="rxjs-btn rxjs-btn--primary"
+        data-testid="send-request-btn"
+        (click)="triggerClick()"
+      >
+        Отправить запрос (клик)
+      </button>
+      <button
+        type="button"
+        class="rxjs-btn rxjs-btn--ghost"
+        data-testid="reset-btn"
+        [disabled]="inputMarbles().length === 0"
+        (click)="reset()"
+      >
+        Сбросить
+      </button>
+    </div>
+  </header>
+
+  <div class="rxjs-tabs" role="tablist" aria-label="Выбор оператора RxJS">
+    @for (op of operators; track op) {
+      <button
+        type="button"
+        role="tab"
+        class="rxjs-tab"
+        [class.rxjs-tab--active]="selectedOperator() === op"
+        [attr.aria-selected]="selectedOperator() === op"
+        [attr.data-operator]="op"
+        (click)="selectOperator(op)"
+      >
+        <code>{{ op }}</code>
+      </button>
+    }
+  </div>
+
+  <div class="rxjs-lanes">
+    <div class="rxjs-lane">
+      <div class="rxjs-lane__label">Входной поток (клики)</div>
+      <div class="rxjs-lane__track" data-testid="input-stream">
+        @if (inputMarbles().length === 0) {
+          <span class="rxjs-lane__placeholder">Нажмите «Отправить запрос (клик)» несколько раз подряд</span>
+        } @else {
+          @for (marble of inputMarbles(); track marble.id) {
+            <span
+              class="rxjs-marble"
+              [class]="'rxjs-marble rxjs-marble--' + marble.color"
+              [class.rxjs-marble--ignored]="marble.status === 'ignored'"
+              [attr.title]="marble.status === 'ignored' ? 'Клик #' + marble.id + ' пропущен' : 'Клик #' + marble.id"
+            >
+              #{{ marble.id }}
+            </span>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="rxjs-lane rxjs-lane--requests">
+      <div class="rxjs-lane__label">Внутренние HTTP-запросы</div>
+      <div class="rxjs-requests" data-testid="requests-list">
+        @if (requests().length === 0) {
+          <div class="rxjs-lane__placeholder">Активных и завершённых запросов пока нет</div>
+        } @else {
+          @for (req of requests(); track req.id) {
+            <div
+              class="rxjs-req"
+              [class]="'rxjs-req rxjs-req--' + req.status"
+              [attr.data-req-id]="req.id"
+              [attr.data-req-status]="req.status"
+            >
+              <div class="rxjs-req__id">
+                <span class="rxjs-marble rxjs-marble--sm" [class]="'rxjs-marble rxjs-marble--sm rxjs-marble--' + req.color">
+                  #{{ req.id }}
+                </span>
+                <span class="rxjs-req__name">HTTP #{{ req.id }}</span>
+              </div>
+
+              <div class="rxjs-req__bar-wrap" aria-hidden="true">
+                <div
+                  class="rxjs-req__bar"
+                  [class]="'rxjs-req__bar rxjs-req__bar--' + req.color + ' rxjs-req__bar--' + req.status"
+                  [style.width.%]="req.status === 'ignored' ? 100 : req.progress"
+                ></div>
+              </div>
+
+              <span class="rxjs-req__badge" [class]="'rxjs-req__badge rxjs-req__badge--' + req.status">
+                {{ statusLabel(req.status) }}
+              </span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="rxjs-lane">
+      <div class="rxjs-lane__label">Выходной поток (результат)</div>
+      <div class="rxjs-lane__track" data-testid="output-stream">
+        @if (outputMarbles().length === 0) {
+          <span class="rxjs-lane__placeholder">Ожидание ответов от внутренних потоков</span>
+        } @else {
+          @for (out of outputMarbles(); track out.id) {
+            <span
+              class="rxjs-marble rxjs-marble--output"
+              [class]="'rxjs-marble rxjs-marble--output rxjs-marble--' + out.color"
+              [attr.title]="'Ответ #' + out.id"
+            >
+              #{{ out.id }}
+            </span>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  <footer class="rxjs-widget__footer">
+    <div class="rxjs-summary">
+      <p class="rxjs-summary__text">{{ currentMeta().summary }}</p>
+      <p class="rxjs-summary__usecase">
+        <strong>Когда применять:</strong> {{ currentMeta().useCase }}
+      </p>
+    </div>
+
+    <div class="rxjs-stats" aria-label="Сводка выполнения">
+      <span class="rxjs-stat">Кликов: <strong>{{ stats().total }}</strong></span>
+      <span class="rxjs-stat rxjs-stat--success">Завершено: <strong>{{ stats().completed }}</strong></span>
+      @if (selectedOperator() === 'switchMap') {
+        <span class="rxjs-stat rxjs-stat--danger">Отменено: <strong>{{ stats().cancelled }}</strong></span>
+      }
+      @if (selectedOperator() === 'concatMap') {
+        <span class="rxjs-stat rxjs-stat--warning">В очереди: <strong>{{ stats().queued }}</strong></span>
+      }
+      @if (selectedOperator() === 'exhaustMap') {
+        <span class="rxjs-stat rxjs-stat--muted">Пропущено: <strong>{{ stats().ignored }}</strong></span>
+      }
+    </div>
+  </footer>
+</section>

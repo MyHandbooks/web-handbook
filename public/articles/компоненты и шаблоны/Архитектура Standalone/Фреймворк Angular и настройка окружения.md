@@ -123,15 +123,46 @@ bootstrapApplication(App, appConfig)
 ### 1. Архитектурная декомпозиция: Сдвиг к парадигме Standalone
 Исторически в Angular фундаментальной единицей декомпозиции, группировки и компиляции кода являлся модуль (`NgModule`). Это вносило колоссальный объем избыточного шаблонного кода (boilerplate) и усложняло понимание зависимостей.
 
-```text
-NgModule-подход (Группировка через тяжелый модуль):
-  [ AppModule ] ──► Декларирует Component A, Component B, Component C
-                      Импортирует CommonModule, RouterModule
-                      Сборщик вынужден включать весь модуль целиком.
-
-Standalone-подход (Прямой граф импорта):
-  [ Component A ] ──► Напрямую импортирует только [ Component B ] и [ Component C ]
-                        Tree-Shaking сборщика легко вырезает неиспользуемый код.
+```compare
+{
+  "title": "Сравнение NgModule и Standalone-архитектуры",
+  "columns": 2,
+  "items": [
+    {
+      "id": "ngmodule",
+      "title": "NgModule-подход",
+      "badge": "Legacy",
+      "badgeVariant": "warning",
+      "subtitle": "Группировка через тяжелый модуль AppModule",
+      "pros": [
+        "Централизованная декларация зависимостей внутри одного @NgModule",
+        "Привычная структура для старых проектов на Angular"
+      ],
+      "cons": [
+        "AppModule декларирует все компоненты и импортирует CommonModule, RouterModule целиком",
+        "Сборщик вынужден включать связанный модуль целиком, что затрудняет tree-shaking"
+      ],
+      "whenToUse": "Только при поддержке существующих legacy-приложений на базе NgModule."
+    },
+    {
+      "id": "standalone",
+      "title": "Standalone-подход",
+      "badge": "Рекомендуется",
+      "badgeVariant": "success",
+      "subtitle": "Прямой граф импорта внутри @Component",
+      "pros": [
+        "Component A напрямую импортирует только нужные Component B и Component C",
+        "Tree-shaking сборщика легко вырезает неиспользуемый код",
+        "Инициализация без модулей через bootstrapApplication(AppComponent, appConfig)"
+      ],
+      "cons": [
+        "Используемые директивы и компоненты указываются в imports каждого компонента"
+      ],
+      "whenToUse": "Стандарт по умолчанию для всех современных приложений на Angular.",
+      "highlighted": true
+    }
+  ]
+}
 ```
 
 Принципиальные отличия двух архитектурных подходов:

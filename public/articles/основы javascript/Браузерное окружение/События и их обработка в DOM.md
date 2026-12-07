@@ -127,21 +127,36 @@ export function listenGlobalNotifications(): void {
 ### 1. Жизненный цикл события: Capturing, Target и Bubbling
 Каждое событие в DOM проходит три последовательные фазы в строгом порядке, определенном спецификацией W3C:
 
-```text
-               Фаза Погружения (1. Capturing Phase)
-             [ window ]  ─────────────────────────┐
-                 │                                │
-                 ▼                                │
-            [ document ]                          │
-                 │                                │
-                 ▼                                │
-             [ body ]                             ▼
-                 │                         Фаза Всплытия (3. Bubbling Phase)
-                 ▼                                │
-              [ div ]                             │
-                 │                                │
-                 +───────► [ button ] ────────────┘
-                    Фаза Цели (2. Target Phase)
+```diagram
+{
+  "title": "Жизненный цикл события в DOM: Capturing, Target и Bubbling",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "capturing",
+      "label": "1. Фаза Погружения (Capturing Phase)",
+      "subtitle": "window -> document -> body -> div",
+      "badge": "capture: true",
+      "status": "primary",
+      "connectorLabel": "спуск к цели"
+    },
+    {
+      "id": "target",
+      "label": "2. Фаза Цели (Target Phase)",
+      "subtitle": "button — элемент, на котором произошло действие",
+      "badge": "event.target",
+      "status": "accent",
+      "connectorLabel": "всплытие к корню"
+    },
+    {
+      "id": "bubbling",
+      "label": "3. Фаза Всплытия (Bubbling Phase)",
+      "subtitle": "div -> body -> document -> window",
+      "badge": "по умолчанию",
+      "status": "success"
+    }
+  ]
+}
 ```
 
 1.  **Фаза погружения (Capturing Phase):** Событие спускается от корня (`window`, `document`) вниз по иерархическому дереву к элементу, который инициировал действие. По умолчанию обработчики, добавленные через `addEventListener`, игнорируют эту фазу. Чтобы поймать событие на погружении, нужно передать флаг в третий параметр метода: `addEventListener("click", handler, true)` или `{ capture: true }`.

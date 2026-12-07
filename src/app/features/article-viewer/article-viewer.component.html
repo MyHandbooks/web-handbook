@@ -8,6 +8,7 @@
   </div>
 } @else {
   <article
+    #articleRoot
     class="topic-container markdown-article"
     [innerHTML]="trustedHtml()"
     (click)="onContentClick($event)"

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { marked } from 'marked';
+import { Marked, TokenizerAndRendererExtension } from 'marked';
 import * as Prism from 'prismjs';
 import 'prismjs/components/prism-javascript';
 import 'prismjs/components/prism-typescript';
@@ -7,7 +7,43 @@ import 'prismjs/components/prism-json';
 import 'prismjs/components/prism-css';
 import 'prismjs/components/prism-scss';
 import 'prismjs/components/prism-bash';
+import { ComparisonItem } from '../../shared/components/comparison-matrix/comparison-matrix';
+import { FlowDirection, FlowNode } from '../../shared/components/flow-diagram/flow-diagram';
 import { ArticlesService } from './articles.service';
+
+export interface DiagramSlotData {
+  direction?: FlowDirection;
+  nodes: FlowNode[];
+  title?: string;
+}
+
+export interface CompareSlotData {
+  items: ComparisonItem[];
+  title?: string;
+  columns?: 'auto' | 2 | 3;
+}
+
+export type MarkdownWidgetSlot =
+  | {
+      id: string;
+      kind: 'diagram';
+      data: DiagramSlotData;
+    }
+  | {
+      id: string;
+      kind: 'compare';
+      data: CompareSlotData;
+    }
+  | {
+      id: string;
+      kind: 'widget';
+      widgetId: string;
+    };
+
+export interface MarkdownRenderResult {
+  html: string;
+  slots: MarkdownWidgetSlot[];
+}
 
 const LANG_LABELS: Record<string, string> = {
   typescript: 'TS',
@@ -94,13 +130,91 @@ function parseCallout(bodyHtml: string): CalloutMatch | null {
   return { variant, title, bodyHtml: cleanedBody };
 }
 
+function parseDiagramSlot(text: string): DiagramSlotData | null {
+  try {
+    const parsed = JSON.parse(text) as Partial<DiagramSlotData> | null;
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.nodes)) {
+      return null;
+    }
+
+    const direction: FlowDirection | undefined =
+      parsed.direction === 'vertical' || parsed.direction === 'horizontal'
+        ? parsed.direction
+        : undefined;
+
+    return {
+      nodes: parsed.nodes,
+      ...(direction ? { direction } : {}),
+      ...(typeof parsed.title === 'string' && parsed.title ? { title: parsed.title } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function parseCompareSlot(text: string): CompareSlotData | null {
+  try {
+    const parsed = JSON.parse(text) as Partial<CompareSlotData> | null;
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
+      return null;
+    }
+
+    const columns: 'auto' | 2 | 3 | undefined =
+      parsed.columns === 'auto' || parsed.columns === 2 || parsed.columns === 3
+        ? parsed.columns
+        : undefined;
+
+    return {
+      items: parsed.items,
+      ...(typeof parsed.title === 'string' && parsed.title ? { title: parsed.title } : {}),
+      ...(columns !== undefined ? { columns } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function createWidgetExtension(
+  nextSlotId: () => string,
+  slots: MarkdownWidgetSlot[],
+): TokenizerAndRendererExtension {
+  return {
+    name: 'widgetSlot',
+    level: 'block',
+    start(src: string) {
+      return src.match(/^[ \t]*:::widget\b/m)?.index;
+    },
+    tokenizer(src: string) {
+      const match = /^[ \t]*:::widget[ \t]+([a-zA-Z0-9_-]+)[ \t]*(?:\r?\n|$)/.exec(src);
+      if (!match) {
+        return undefined;
+      }
+      return {
+        type: 'widgetSlot',
+        raw: match[0],
+        widgetId: match[1],
+      };
+    },
+    renderer(token) {
+      const widgetId = String((token as { widgetId?: string }).widgetId ?? '');
+      const slotId = nextSlotId();
+      slots.push({
+        id: slotId,
+        kind: 'widget',
+        widgetId,
+      });
+      return `<div class="article-widget-slot" data-slot-id="${slotId}" data-widget-id="${escapeHtml(widgetId)}"></div>\n`;
+    },
+  };
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class MarkdownService {
   private readonly articlesService = inject(ArticlesService);
 
-  render(markdown: string, articleNumber?: string): string {
+  render(markdown: string, articleNumber?: string): MarkdownRenderResult {
     let cleanMarkdown = markdown.replace(/^---[\s\S]*?---/, '');
 
     const articleIndex = this.articlesService.articleIndex();
@@ -129,11 +243,39 @@ export class MarkdownService {
       cleanMarkdown = cleanMarkdown.replace(/^# (.+)$/m, `# ${articleNumber}. $1`);
     }
 
-    const renderer = new marked.Renderer();
+    let slotCounter = 0;
+    const slots: MarkdownWidgetSlot[] = [];
+    const nextSlotId = (): string => `slot-${slotCounter++}`;
+
+    const markedInstance = new Marked();
+    markedInstance.use({
+      extensions: [createWidgetExtension(nextSlotId, slots)],
+    });
+
+    const renderer = new markedInstance.Renderer();
     const defaultTable = renderer.table.bind(renderer);
 
     renderer.code = ({ text, lang }: { text: string; lang?: string }) => {
       const rawLang = (lang || 'text').toLowerCase();
+
+      if (rawLang === 'diagram') {
+        const diagramData = parseDiagramSlot(text);
+        if (diagramData) {
+          const slotId = nextSlotId();
+          slots.push({ id: slotId, kind: 'diagram', data: diagramData });
+          return `<div class="article-widget-slot" data-slot-id="${slotId}" data-slot-kind="diagram"></div>\n`;
+        }
+      }
+
+      if (rawLang === 'compare') {
+        const compareData = parseCompareSlot(text);
+        if (compareData) {
+          const slotId = nextSlotId();
+          slots.push({ id: slotId, kind: 'compare', data: compareData });
+          return `<div class="article-widget-slot" data-slot-id="${slotId}" data-slot-kind="compare"></div>\n`;
+        }
+      }
+
       const prismLang = rawLang === 'html' ? 'markup' : rawLang;
       const badge = LANG_LABELS[rawLang] || rawLang.toUpperCase();
       const lineCount = text.split(/\r?\n/).length;
@@ -196,6 +338,7 @@ export class MarkdownService {
       return `<div class="table-wrapper">${defaultTable(token)}</div>\n`;
     };
 
-    return marked.parse(cleanMarkdown, { renderer, async: false }) as string;
+    const html = markedInstance.parse(cleanMarkdown, { renderer, async: false }) as string;
+    return { html, slots };
   }
 }

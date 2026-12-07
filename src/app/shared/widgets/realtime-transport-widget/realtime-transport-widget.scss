@@ -1,0 +1,392 @@
+@use '../../../../styles/variables' as *;
+
+.realtime-widget {
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-lg;
+  padding: 1.25rem;
+  box-shadow: $shadow-sm;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.realtime-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.realtime-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.realtime-subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: $color-gray-600;
+}
+
+.realtime-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rt-btn {
+  appearance: none;
+  border: 1px solid $color-gray-200;
+  background-color: $color-gray-50;
+  color: $color-gray-800;
+  border-radius: $radius-md;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color $transition-fast, border-color $transition-fast, color $transition-fast;
+
+  &:hover {
+    background-color: $color-gray-100;
+    border-color: $color-gray-300;
+  }
+
+  &--primary {
+    background-color: var(--btn-primary-bg);
+    border-color: $color-primary;
+    color: var(--surface-elevated);
+
+    &:hover {
+      background-color: $color-primary-hover;
+      border-color: $color-primary-hover;
+    }
+  }
+
+  &--accent {
+    background-color: $color-accent-light;
+    border-color: $color-accent;
+    color: $color-accent-dark;
+
+    &:hover {
+      background-color: $color-accent-100;
+    }
+  }
+}
+
+.realtime-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter-tab {
+  appearance: none;
+  border: 1px solid $color-gray-200;
+  background-color: $color-white;
+  color: $color-gray-700;
+  border-radius: $radius-md;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color $transition-fast, border-color $transition-fast, color $transition-fast;
+
+  &:hover {
+    background-color: $color-gray-50;
+    border-color: $color-gray-300;
+  }
+
+  &--active {
+    background-color: $color-primary-light;
+    border-color: $color-primary;
+    color: $color-primary-dark;
+  }
+}
+
+.realtime-lanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+
+  &--single {
+    grid-template-columns: 1fr;
+  }
+}
+
+.transport-card {
+  background-color: $color-gray-50;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.transport-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.transport-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.transport-protocol {
+  font-family: $font-code;
+  font-size: 0.75rem;
+  color: $color-gray-600;
+}
+
+.overhead-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: $radius-sm;
+  border: 1px solid transparent;
+
+  &--danger {
+    background-color: $color-danger-light;
+    border-color: $color-danger-100;
+    color: $color-danger-dark;
+  }
+
+  &--warning {
+    background-color: $color-warning-light;
+    border-color: $color-warning-100;
+    color: $color-warning-dark;
+  }
+
+  &--accent {
+    background-color: $color-accent-light;
+    border-color: $color-accent-100;
+    color: $color-accent-dark;
+  }
+
+  &--success {
+    background-color: $color-success-light;
+    border-color: $color-success-100;
+    color: $color-success-dark;
+  }
+}
+
+.transport-diagram {
+  display: grid;
+  grid-template-columns: 74px 1fr 74px;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.endpoint-box {
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-sm;
+  padding: 0.45rem 0.35rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.endpoint-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.endpoint-sub {
+  font-size: 0.68rem;
+  color: $color-gray-500;
+}
+
+.channel-track {
+  position: relative;
+  min-height: 3.1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  padding: 0.2rem 0.35rem;
+
+  &--open .channel-line {
+    background: $color-success;
+    opacity: 0.55;
+  }
+
+  &--holding .channel-line {
+    background: $color-warning;
+    opacity: 0.65;
+    animation: channel-hold 1.4s ease-in-out infinite;
+  }
+}
+
+.channel-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(
+    to right,
+    $color-gray-300 0,
+    $color-gray-300 5px,
+    transparent 5px,
+    transparent 10px
+  );
+}
+
+.packet-stream {
+  position: relative;
+  width: 100%;
+  height: 1.6rem;
+  z-index: 1;
+}
+
+.wire-packet {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: $font-code;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: $shadow-sm;
+  border: 1px solid transparent;
+
+  &--to-server {
+    animation: packet-to-server 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  &--to-client {
+    animation: packet-to-client 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  &--http-req {
+    background-color: $color-primary-light;
+    border-color: $color-primary;
+    color: $color-primary-dark;
+  }
+
+  &--http-empty {
+    background-color: $color-danger-light;
+    border-color: $color-danger;
+    color: $color-danger-dark;
+  }
+
+  &--http-data {
+    background-color: $color-warning-light;
+    border-color: $color-warning;
+    color: $color-warning-dark;
+  }
+
+  &--sse-data {
+    background-color: $color-accent-light;
+    border-color: $color-accent;
+    color: $color-accent-dark;
+  }
+
+  &--ws-frame {
+    background-color: $color-success-light;
+    border-color: $color-success;
+    color: $color-success-dark;
+  }
+}
+
+.channel-status {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.2rem;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: $color-gray-600;
+  background-color: $color-gray-50;
+  padding: 0 0.35rem;
+  text-align: center;
+}
+
+.transport-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.metric-pill {
+  font-size: 0.74rem;
+  color: $color-gray-700;
+  background-color: $color-surface;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-sm;
+  padding: 0.16rem 0.5rem;
+
+  &--warn {
+    border-color: $color-danger-100;
+    background-color: $color-danger-light;
+    color: $color-danger-dark;
+  }
+}
+
+.transport-explanation {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: $color-gray-700;
+}
+
+@keyframes packet-to-server {
+  0% {
+    left: 4%;
+    opacity: 0.3;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    left: 62%;
+    opacity: 1;
+  }
+}
+
+@keyframes packet-to-client {
+  0% {
+    right: 4%;
+    opacity: 0.3;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    right: 62%;
+    opacity: 1;
+  }
+}
+
+@keyframes channel-hold {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (max-width: 860px) {
+  .realtime-lanes {
+    grid-template-columns: 1fr;
+  }
+}

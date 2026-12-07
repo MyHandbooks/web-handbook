@@ -1,0 +1,156 @@
+<section class="di-widget" aria-label="Интерактивное дерево Dependency Injection в Angular">
+  <header class="di-widget__header">
+    <div>
+      <h3 class="di-widget__title">Иерархия Dependency Injection в Angular</h3>
+      <p class="di-widget__subtitle">
+        Настройте расположение провайдера и модификатор, чтобы проследить путь поиска зависимости
+      </p>
+    </div>
+
+    <div class="di-widget__actions">
+      <button
+        type="button"
+        class="di-btn di-btn--primary"
+        data-testid="find-di-btn"
+        (click)="findDependency()"
+      >
+        Найти зависимость
+      </button>
+      <button
+        type="button"
+        class="di-btn di-btn--ghost"
+        data-testid="reset-di-btn"
+        [disabled]="traceLog().length === 0 && !isSearching()"
+        (click)="resetLookup()"
+      >
+        Сбросить
+      </button>
+    </div>
+  </header>
+
+  <div class="di-controls">
+    <div class="di-control-group">
+      <span class="di-control-label">Где зарегистрирован <code>MyService</code>:</span>
+      <div class="di-pills" role="group" aria-label="Место регистрации провайдера">
+        @for (opt of providerOptions; track opt.value) {
+          <button
+            type="button"
+            class="di-pill"
+            [class.di-pill--active]="providedAt() === opt.value"
+            [attr.aria-pressed]="providedAt() === opt.value"
+            [attr.data-provider]="opt.value"
+            (click)="selectProvider(opt.value)"
+          >
+            {{ opt.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="di-control-group">
+      <span class="di-control-label">Модификатор поиска:</span>
+      <div class="di-pills" role="group" aria-label="Модификатор DI">
+        @for (mod of modifierOptions; track mod.value) {
+          <button
+            type="button"
+            class="di-pill di-pill--code"
+            [class.di-pill--active]="modifier() === mod.value"
+            [attr.aria-pressed]="modifier() === mod.value"
+            [attr.data-modifier]="mod.value"
+            (click)="selectModifier(mod.value)"
+          >
+            {{ mod.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="di-code-hint">
+    <code class="di-code-hint__snippet">{{ activeModifierMeta().code }}</code>
+    <span class="di-code-hint__desc">{{ activeModifierMeta().description }}</span>
+  </div>
+
+  <div class="di-workspace">
+    <div class="di-tree" data-testid="di-tree" aria-label="Дерево инжекторов">
+      @for (node of treeNodes; track node.id; let isLast = $last) {
+        @let state = nodeStates()[node.id];
+        <div
+          class="di-node"
+          [class]="'di-node di-node--' + state"
+          [attr.data-node-id]="node.id"
+          [attr.data-node-state]="state"
+        >
+          <div class="di-node__main">
+            <div class="di-node__titles">
+              <span class="di-node__name">{{ node.name }}</span>
+              <span class="di-node__kind">{{ node.kindLabel }}</span>
+            </div>
+
+            <div class="di-node__badges">
+              @if (hasProvider(node.id)) {
+                <span class="di-badge di-badge--provider">MyService</span>
+              }
+              @if (state !== 'idle') {
+                <span class="di-badge" [class]="'di-badge di-badge--' + state">
+                  {{ stateBadgeLabel(state) }}
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (!isLast) {
+          <div
+            class="di-arrow"
+            [class.di-arrow--active]="state === 'checking' || state === 'missed' || state === 'found'"
+            aria-hidden="true"
+          >
+            <span class="di-arrow__line"></span>
+            <span class="di-arrow__label">поиск вверх</span>
+          </div>
+        }
+      }
+    </div>
+
+    <aside class="di-sidebar" aria-label="Журнал и результат поиска">
+      @if (result(); as res) {
+        <div
+          class="di-result"
+          [class]="'di-result di-result--' + res.kind"
+          data-testid="di-result"
+          role="status"
+        >
+          <div class="di-result__title">{{ res.title }}</div>
+          <div class="di-result__detail">{{ res.detail }}</div>
+        </div>
+      } @else {
+        <div class="di-result di-result--pending" data-testid="di-result-pending">
+          <div class="di-result__title">
+            {{ isSearching() ? 'Выполняется поиск по дереву...' : 'Готово к запуску' }}
+          </div>
+          <div class="di-result__detail">
+            {{
+              isSearching()
+                ? 'Наблюдайте за проходом инжекторов снизу вверх.'
+                : 'Нажмите «Найти зависимость», чтобы увидеть пошаговый маршрут.'
+            }}
+          </div>
+        </div>
+      }
+
+      <div class="di-log">
+        <div class="di-log__header">Шаги разрешения зависимости</div>
+        @if (traceLog().length === 0) {
+          <p class="di-log__empty">Здесь появится трассировка каждого шага.</p>
+        } @else {
+          <ol class="di-log__list" data-testid="di-trace-log">
+            @for (entry of traceLog(); track $index) {
+              <li class="di-log__item">{{ entry }}</li>
+            }
+          </ol>
+        }
+      </div>
+    </aside>
+  </div>
+</section>

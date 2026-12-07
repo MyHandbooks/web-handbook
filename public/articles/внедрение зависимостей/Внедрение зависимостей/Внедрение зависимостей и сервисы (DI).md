@@ -133,21 +133,55 @@ export class LazyLogger implements OnInit {
 ### 1. Двухуровневая иерархическая структура инжекторов в Angular
 Система внедрения зависимостей в Angular построена по древовидному иерархическому принципу. Поиск любой запрашиваемой зависимости всегда происходит строго снизу вверх по двум ключевым уровням:
 
-```text
-               NullInjector (Вершина графа. Кидает ошибку "No provider for...")
-                        ▲
-                        │
-               PlatformInjector (Системные зависимости ядра Angular)
-                        ▲
-                        │
-               EnvironmentInjector (Корневые синглтоны / providedIn: 'root' / app.config.ts)
-                        ▲
-                        │
-            [Родительский ElementInjector] (providers: [MyService])
-                        ▲
-                        │ (Поиск поднимается снизу вверх по DOM-дереву)
-            [Дочерний ElementInjector] (inject(MyService))
+```diagram
+{
+  "title": "Восходящий поиск зависимости в иерархии инжекторов Angular",
+  "direction": "vertical",
+  "nodes": [
+    {
+      "id": "child-element",
+      "label": "Дочерний ElementInjector",
+      "subtitle": "Точка вызова inject(MyService)",
+      "badge": "Шаг 1",
+      "status": "primary",
+      "connectorLabel": "Поиск поднимается вверх по DOM-дереву"
+    },
+    {
+      "id": "parent-element",
+      "label": "Родительский ElementInjector",
+      "subtitle": "providers: [MyService]",
+      "badge": "Уровень 1",
+      "status": "default",
+      "connectorLabel": "Если не найдено — переход в Environment"
+    },
+    {
+      "id": "environment",
+      "label": "EnvironmentInjector",
+      "subtitle": "Корневые синглтоны (providedIn: 'root' / app.config.ts)",
+      "badge": "Уровень 2",
+      "status": "success",
+      "connectorLabel": "Переход к платформенным провайдерам"
+    },
+    {
+      "id": "platform",
+      "label": "PlatformInjector",
+      "subtitle": "Системные зависимости ядра Angular",
+      "badge": "Платформа",
+      "status": "accent",
+      "connectorLabel": "Если провайдер не зарегистрирован"
+    },
+    {
+      "id": "null-injector",
+      "label": "NullInjector",
+      "subtitle": "Вершина графа: ошибка NullInjectorError (No provider for...)",
+      "badge": "Ошибка",
+      "status": "warning"
+    }
+  ]
+}
 ```
+
+:::widget di-tree
 
 #### Уровень 1: ElementInjector (Инжекторы элементов)
 Создается индивидуально для каждого HTML-элемента DOM-дерева, на котором объявлен компонент или директива.

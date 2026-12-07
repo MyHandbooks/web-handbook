@@ -280,16 +280,46 @@ export class TasksView {
 2.  **Нативная поддержка Сигналов:** Каждое свойство состояния автоматически экспортируется как сигнал только для чтения (`DeepSignal`).
 3.  **Гибкая область видимости:** Стор можно объявить как глобальный синглтон (`{ providedIn: 'root' }`), либо изолировать на уровне компонента через `providers: [TasksStore]`, гарантируя автоматическую очистку памяти при уничтожении компонента.
 
-```text
-Классический Redux:
-  [UI Component] ──dispatch(Action)──► [Reducer] ──► [Store State] ──Select──► [UI]
-         │
-         └─────────► [Effects] ──(API Call)──► Action ──► [Reducer]
-
-NgRx SignalStore:
-  [UI Component] ──store.setFilter()──► [patchState] ──(Сигнальный граф)──► [UI]
-         │
-         └─────────store.loadTasks()──► (API Call) ──► [patchState]
+```compare
+{
+  "title": "Классический NgRx Store (Redux) против NgRx SignalStore",
+  "columns": 2,
+  "items": [
+    {
+      "id": "classic-redux",
+      "title": "Классический Redux (NgRx Store)",
+      "badge": "Boilerplate",
+      "badgeVariant": "warning",
+      "subtitle": "UI -> dispatch(Action) -> Reducer / Effects -> Store State -> Select -> UI",
+      "pros": [
+        "Строгое разделение намерений (Actions), чистых переходов (Reducers) и побочных эффектов (Effects)",
+        "Удобная отладка потоков действий в крупных legacy-проектах"
+      ],
+      "cons": [
+        "Большой объем шаблонного кода для каждого нового действия и селектора",
+        "Асинхронные API-вызовы требуют отдельного Effect, который снова диспатчит Action в Reducer"
+      ],
+      "whenToUse": "В существующих корпоративных проектах, уже построенных на классическом NgRx Store."
+    },
+    {
+      "id": "signal-store",
+      "title": "NgRx SignalStore",
+      "badge": "Рекомендуется",
+      "badgeVariant": "success",
+      "subtitle": "UI -> store.setFilter() / loadTasks() -> patchState() -> Сигнальный граф -> UI",
+      "pros": [
+        "Состояние, вычисляемые поля и методы описываются декларативно в одном файле",
+        "Методы (в том числе API-вызовы) напрямую обновляют состояние через patchState()",
+        "Нативные сигналы (DeepSignal) интегрируются в граф рендеринга Angular без лишних селекторов"
+      ],
+      "cons": [
+        "Меньше жестких архитектурных ограничений на структуру вызовов по сравнению с Redux"
+      ],
+      "whenToUse": "Для новых приложений и модулей на Angular с реактивностью на базе Сигналов.",
+      "highlighted": true
+    }
+  ]
+}
 ```
 
 ### 2. Принцип работы `patchState()` и иммутабельность

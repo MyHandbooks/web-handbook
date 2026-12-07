@@ -244,18 +244,36 @@ export class PaginationBar {
 3.  **Автоматическая эмиссия:** Когда дочерний компонент вызывает `this.checked.set(newVal)` или `this.checked.update(...)`, `ModelSignal` мгновенно записывает значение в локальный сигнальный граф и немедленно инициирует эмиссию события `checkedChange.emit(newVal)` родителю.
 4.  **Синхронизация с родителем:** Если родитель привязал `[(checked)]="parentSignal"`, родительский сигнал `parentSignal` синхронно обновляется полученным значением без написания шаблонных обработчиков событий `(checkedChange)="parentSignal.set($event)"`.
 
-```text
-Родительский компонент:                             Дочерний компонент (CustomSwitch):
-┌─────────────────────────────────┐                 ┌─────────────────────────────────┐
-│ parentSignal = signal(true)     │                 │ checked = model<boolean>(false) │
-│                                 │                 │                                 │
-│ Разметка:                       │                 │ Разметка:                       │
-│ <app-custom-switch              │  1. Вход [prop] │ <button                         │
-│   [(checked)]="parentSignal" /> ├────────────────►│   (click)="checked.set(false)"> │
-│                                 │                 │                                 │
-│                                 │◄────────────────┤ Внутренний вызов .set()         │
-│                                 │  2. Выход event │ триггерит checkedChange.emit()  │
-└─────────────────────────────────┘                 └─────────────────────────────────┘
+```diagram
+{
+  "title": "Механика двустороннего связывания через model()",
+  "direction": "horizontal",
+  "nodes": [
+    {
+      "id": "parent-bind",
+      "label": "Родительский компонент",
+      "subtitle": "parentSignal = signal(true); <app-custom-switch [(checked)]=\"parentSignal\" />",
+      "badge": "Parent",
+      "status": "primary",
+      "connectorLabel": "1. Вход [checked]"
+    },
+    {
+      "id": "child-model",
+      "label": "Дочерний компонент (CustomSwitch)",
+      "subtitle": "checked = model<boolean>(false); вызов checked.set(false)",
+      "badge": "ModelSignal",
+      "status": "accent",
+      "connectorLabel": "2. Выход checkedChange.emit()"
+    },
+    {
+      "id": "parent-sync",
+      "label": "Синхронизация родителя",
+      "subtitle": "parentSignal автоматически получает новое значение",
+      "badge": "Sync",
+      "status": "success"
+    }
+  ]
+}
 ```
 
 ### 2. Разница между `input()`, `model()` и `linkedSignal()`
