@@ -1,0 +1,213 @@
+@use '../../../../styles/variables' as *;
+
+.comparison-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.comparison-matrix-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+
+  &--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &--cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.comparison-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: $radius-md;
+  border: 1px solid $color-gray-200;
+  background-color: $color-surface;
+  box-shadow: $shadow-sm;
+
+  &--highlighted {
+    border-color: $color-primary;
+    box-shadow: $shadow-md;
+  }
+}
+
+.comparison-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid $color-gray-200;
+}
+
+.comparison-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.comparison-card-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: $color-gray-900;
+}
+
+.comparison-card-badge {
+  display: inline-block;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+
+  &--default {
+    background-color: $color-gray-100;
+    color: $color-gray-700;
+  }
+
+  &--primary {
+    background-color: $color-primary-light;
+    color: $color-primary-dark;
+  }
+
+  &--success {
+    background-color: $color-success-light;
+    color: $color-success-dark;
+  }
+
+  &--warning {
+    background-color: $color-warning-light;
+    color: $color-warning-deep;
+  }
+
+  &--accent {
+    background-color: $color-accent-light;
+    color: $color-accent-dark;
+  }
+}
+
+.comparison-card-subtitle {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: $color-gray-600;
+}
+
+.comparison-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex: 1;
+}
+
+.comparison-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.comparison-section-label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+
+  &--pros {
+    color: $color-success;
+  }
+
+  &--cons {
+    color: $color-danger;
+  }
+}
+
+.comparison-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.comparison-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: $color-gray-700;
+
+  &--pro .comparison-icon {
+    color: $color-success;
+  }
+
+  &--con .comparison-icon {
+    color: $color-danger;
+  }
+}
+
+.comparison-icon {
+  flex-shrink: 0;
+  margin-top: 0.22rem;
+}
+
+.comparison-when-to-use {
+  padding: 0.65rem 0.8rem;
+  border-left: 3px solid $color-primary;
+  border-radius: 0 $radius-sm $radius-sm 0;
+  background-color: $color-primary-light;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.comparison-when-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: $color-primary-dark;
+}
+
+.comparison-when-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: $color-gray-800;
+}
+
+.comparison-matrix-empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: $color-gray-600;
+}
+
+@media (max-width: 900px) {
+  .comparison-grid--cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .comparison-grid--cols-2,
+  .comparison-grid--cols-3 {
+    grid-template-columns: 1fr;
+  }
+}

@@ -168,7 +168,21 @@ export const routes: Routes = [
           import('./pages/block-6/math-functions/math-functions').then((m) => m.MathFunctions),
       },
 
-      // Markdown-статьи (HTML, JS/TS, Angular)
+      // JS / Angular интерактивные визуализаторы
+      {
+        path: 'js/event-loop',
+        loadComponent: () =>
+          import('./pages/js/event-loop/event-loop').then((m) => m.EventLoopPage),
+      },
+      {
+        path: 'angular/signals-playground',
+        loadComponent: () =>
+          import('./pages/angular/signals-playground/signals-playground').then(
+            (m) => m.SignalsPlaygroundPage,
+          ),
+      },
+
+      // Markdown-статьи (HTML, JS, TS, Angular)
       {
         path: 'article/:category/:subcategory/:article',
         loadComponent: () =>

@@ -15,8 +15,9 @@
 }
 
 .article-error {
-  border-color: rgba(220, 38, 38, 0.35);
-  color: var(--danger-text, #dc2626);
+  background-color: $color-danger-light;
+  border-color: $color-danger-100;
+  color: $color-danger-dark;
 }
 
 :host ::ng-deep .markdown-article {
@@ -85,95 +86,149 @@
   :not(pre) > code {
     font-family: $font-code;
     font-size: 0.86em;
-    padding: 0.15em 0.4em;
+    font-weight: 600;
+    padding: 0.14em 0.42em;
     border-radius: $radius-sm;
-    background-color: var(--code-inline-bg, rgba(127, 127, 127, 0.14));
+    background-color: $color-gray-100;
     color: $color-primary;
     border: 1px solid $color-gray-200;
   }
 
   blockquote {
-    margin: 1.25rem 0;
-    padding: 0.9rem 1.2rem;
+    margin: 1.35rem 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid $color-gray-200;
     border-left: 4px solid $color-primary;
     background-color: $color-surface;
     border-radius: 0 $radius-md $radius-md 0;
+    box-shadow: $shadow-sm;
 
     p:last-child {
       margin-bottom: 0;
     }
+
+    &.callout {
+      border-radius: $radius-md;
+
+      .callout-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        margin-bottom: 0.45rem;
+      }
+
+      .callout-body {
+        color: $color-gray-700;
+
+        p:last-child {
+          margin-bottom: 0;
+        }
+      }
+
+      &.callout-note {
+        background-color: $color-primary-light;
+        border-color: $color-primary-100;
+        border-left: 4px solid $color-primary;
+
+        .callout-title {
+          color: $color-primary-dark;
+        }
+      }
+
+      &.callout-tip {
+        background-color: $color-success-light;
+        border-color: $color-success-100;
+        border-left: 4px solid $color-success;
+
+        .callout-title {
+          color: $color-success-dark;
+        }
+      }
+
+      &.callout-warning {
+        background-color: $color-warning-light;
+        border-color: $color-warning-100;
+        border-left: 4px solid $color-warning;
+
+        .callout-title {
+          color: $color-warning-dark;
+        }
+      }
+    }
+  }
+
+  .table-wrapper {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    background-color: $color-surface;
+    border: 1px solid $color-gray-200;
+    border-radius: $radius-md;
+    box-shadow: $shadow-sm;
   }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    margin: 1.25rem 0;
+    margin: 0;
     font-size: 0.92rem;
-    background-color: $color-surface;
-    border: 1px solid $color-gray-200;
-    border-radius: $radius-md;
-    overflow: hidden;
 
     th,
     td {
-      padding: 0.7rem 0.9rem;
+      padding: 0.75rem 1rem;
       text-align: left;
       border-bottom: 1px solid $color-gray-200;
+      vertical-align: top;
     }
 
     th {
-      background-color: $color-gray-100;
+      background-color: $color-gray-50;
       color: $color-gray-900;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
-    tr:last-child td {
+    tbody tr:nth-child(even) {
+      background-color: $color-gray-50;
+    }
+
+    tbody tr:last-child td {
       border-bottom: none;
     }
   }
 
-  .code-details {
-    margin: 1.25rem 0;
+  .code-block {
+    margin: 1.5rem 0;
     border: 1px solid var(--code-header-border);
     border-radius: $radius-md;
     background-color: var(--code-surface);
     box-shadow: $shadow-sm;
     overflow: hidden;
 
-    &[open] .code-text-collapsed {
-      display: none;
-    }
+    &.collapsed {
+      .code-block-header {
+        border-bottom: none;
+      }
 
-    &:not([open]) .code-text-expanded {
-      display: none;
-    }
-
-    &[open] .code-chevron {
-      transform: rotate(180deg);
-    }
-
-    .code-summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.55rem 1rem;
-      background-color: var(--code-header-surface);
-      border-bottom: 1px solid var(--code-header-border);
-      color: var(--code-header-text);
-      cursor: pointer;
-      user-select: none;
-      list-style: none;
-
-      &::-webkit-details-marker {
+      pre {
         display: none;
       }
     }
 
-    &:not([open]) .code-summary {
-      border-bottom: none;
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 1rem;
+      background-color: var(--code-header-surface);
+      border-bottom: 1px solid var(--code-header-border);
+      color: var(--code-header-text);
     }
 
-    .code-summary-left {
+    .code-block-meta {
       display: flex;
       align-items: center;
       gap: 0.6rem;
@@ -181,32 +236,72 @@
 
     .code-lang-badge {
       font-family: $font-code;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 700;
       padding: 0.15rem 0.45rem;
       border-radius: $radius-sm;
       background-color: $color-primary-light;
       color: $color-primary;
+      letter-spacing: 0.4px;
     }
 
-    .code-summary-title {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--code-header-text);
-    }
-
-    .code-toggle-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.78rem;
+    .code-line-count {
+      font-size: 0.75rem;
       color: $color-gray-600;
     }
 
-    .code-chevron {
-      width: 1rem;
-      height: 1rem;
-      transition: transform $transition-fast;
+    .code-block-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .code-collapse-btn {
+      padding: 0.25rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: $color-gray-600;
+      background-color: transparent;
+      border: 1px solid var(--code-header-border);
+      border-radius: $radius-sm;
+      cursor: pointer;
+      transition: all $transition-fast;
+
+      &:hover {
+        color: $color-gray-900;
+        background-color: $color-gray-100;
+      }
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--code-copy-text);
+      background-color: var(--code-copy-bg);
+      border: 1px solid var(--code-copy-border);
+      border-radius: $radius-sm;
+      cursor: pointer;
+      transition: all $transition-fast;
+
+      &:hover {
+        border-color: $color-primary;
+        color: $color-primary;
+        background-color: $color-primary-light;
+      }
+
+      &.copied {
+        color: $color-success;
+        border-color: $color-success;
+        background-color: $color-success-light;
+      }
+
+      .icon {
+        flex-shrink: 0;
+      }
     }
 
     pre {
@@ -261,7 +356,7 @@
   }
   .token.atrule,
   .token.keyword {
-    color: var(--accent, #6b3fa0);
+    color: $color-accent;
   }
   .token.function,
   .token.class-name,

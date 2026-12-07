@@ -1,0 +1,94 @@
+<section class="step-timeline" aria-label="Пошаговая шкала">
+  <header class="step-timeline-header">
+    @if (title()) {
+      <h3 class="step-timeline-title">{{ title() }}</h3>
+    }
+    @if (totalSteps() > 0) {
+      <span class="step-timeline-counter">
+        Шаг {{ activeIndex() + 1 }} из {{ totalSteps() }}
+      </span>
+    }
+  </header>
+
+  @if (totalSteps() > 0) {
+    <div class="step-timeline-progress" aria-hidden="true">
+      <div
+        class="step-timeline-progress-bar"
+        [style.width.%]="progressPercent()"
+      ></div>
+    </div>
+
+    <nav class="step-timeline-pills" aria-label="Навигация по шагам">
+      @for (step of steps(); track step.id; let idx = $index) {
+        <button
+          type="button"
+          class="step-pill"
+          [class.step-pill--active]="idx === activeIndex()"
+          [class.step-pill--completed]="idx < activeIndex()"
+          [attr.aria-current]="idx === activeIndex() ? 'step' : null"
+          (click)="goToStep(idx)"
+        >
+          <span class="step-pill-num">{{ idx + 1 }}</span>
+          <span class="step-pill-label">{{ step.title }}</span>
+        </button>
+      }
+    </nav>
+
+    @if (currentStep(); as step) {
+      <article class="step-timeline-card" aria-live="polite">
+        <div class="step-card-head">
+          @if (step.badge) {
+            <span class="step-card-badge">{{ step.badge }}</span>
+          }
+          <h4 class="step-card-title">{{ step.title }}</h4>
+        </div>
+
+        <p class="step-card-description">{{ step.description }}</p>
+
+        @if (step.code) {
+          <pre class="step-card-code"><code>{{ step.code }}</code></pre>
+        }
+
+        @if (step.note) {
+          <p class="step-card-note">{{ step.note }}</p>
+        }
+
+        <div class="step-card-slot">
+          <ng-content />
+        </div>
+      </article>
+    }
+
+    <footer class="step-timeline-controls">
+      <div class="step-timeline-nav-group">
+        <button
+          type="button"
+          class="step-btn step-btn--secondary"
+          [disabled]="!canGoPrev()"
+          (click)="prev()"
+        >
+          Назад
+        </button>
+        <button
+          type="button"
+          class="step-btn step-btn--primary"
+          [disabled]="!canGoNext()"
+          (click)="next()"
+        >
+          Далее
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="step-btn step-btn--ghost"
+        [disabled]="isInitial()"
+        (click)="reset()"
+      >
+        Сбросить
+      </button>
+    </footer>
+  } @else {
+    <p class="step-timeline-empty">Нет шагов для отображения</p>
+  }
+</section>

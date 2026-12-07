@@ -1,0 +1,231 @@
+<div class="topic-container">
+  <header class="topic-header">
+    <h1>Event Loop, микрозадачи и макрозадачи</h1>
+    <p class="lead">
+      Пошаговый визуализатор цикла событий JavaScript: как взаимодействуют <code>Call Stack</code>,
+      <code>Microtask Queue</code>, <code>Macrotask Queue</code> и вывод в консоль при выполнении
+      синхронного кода, таймеров и промисов.
+    </p>
+  </header>
+
+  <section class="topic-section">
+    <div class="simulator-shell">
+      <div class="tabs-bar" role="tablist" aria-label="Сценарии Event Loop">
+        @for (preset of presets; track preset.id) {
+          <button
+            type="button"
+            class="tab-btn"
+            role="tab"
+            [attr.aria-selected]="preset.id === activePresetId()"
+            [class.active]="preset.id === activePresetId()"
+            (click)="selectPreset(preset.id)"
+          >
+            {{ preset.label }}
+          </button>
+        }
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-actions">
+          <button
+            type="button"
+            class="ctrl-btn"
+            [disabled]="!canStepBack()"
+            (click)="stepBack()"
+          >
+            Шаг назад
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn ctrl-btn--primary"
+            [disabled]="!canStepForward()"
+            (click)="stepForward()"
+          >
+            Шаг вперед
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn"
+            [class.ctrl-btn--active]="isPlaying()"
+            (click)="toggleAutoPlay()"
+          >
+            {{ isPlaying() ? 'Пауза' : 'Автозапуск' }}
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn"
+            [disabled]="stepIndex() === 0 && !isPlaying()"
+            (click)="reset()"
+          >
+            Сброс
+          </button>
+        </div>
+
+        <div class="toolbar-status">
+          <span class="phase-badge" [attr.data-phase]="currentStep().phase">
+            {{ phaseLabel() }}
+          </span>
+          <span class="step-counter">
+            Шаг {{ stepIndex() + 1 }} из {{ totalSteps() }}
+          </span>
+        </div>
+      </div>
+
+      <div class="explanation-banner" [attr.data-phase]="currentStep().phase">
+        <p class="preset-subtitle">{{ activePreset().description }}</p>
+        <p class="step-explanation">{{ currentStep().explanation }}</p>
+      </div>
+
+      <div class="panels-grid">
+        <!-- 1. Code Trace -->
+        <article class="sim-panel sim-panel--code">
+          <header class="panel-header">
+            <h2>Code Trace</h2>
+            <span class="panel-tag">JS Source</span>
+          </header>
+          <div class="code-lines" role="region" aria-label="Трассировка кода">
+            @for (line of activePreset().codeLines; track $index) {
+              <div
+                class="code-line"
+                [class.is-active]="currentStep().activeLine === $index + 1"
+              >
+                <span class="line-num">{{ $index + 1 }}</span>
+                <code class="line-text">{{ line }}</code>
+              </div>
+            }
+          </div>
+        </article>
+
+        <!-- 2. Call Stack -->
+        <article class="sim-panel sim-panel--stack">
+          <header class="panel-header">
+            <h2>Call Stack</h2>
+            <span class="panel-tag">LIFO</span>
+          </header>
+          <div class="stack-body">
+            @if (currentStep().callStack.length === 0) {
+              <div class="empty-state">Стек вызовов пуст</div>
+            } @else {
+              <div class="stack-frames">
+                @for (frame of currentStep().callStack; track $index) {
+                  <div class="queue-item stack-item">
+                    <code>{{ frame }}</code>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </article>
+
+        <!-- 3. Queues -->
+        <article class="sim-panel sim-panel--queues">
+          <header class="panel-header">
+            <h2>Queues</h2>
+            <span class="panel-tag">FIFO</span>
+          </header>
+          <div class="queues-split">
+            <div class="queue-group queue-group--micro">
+              <div class="queue-title">
+                <span>Microtask Queue</span>
+                <span class="priority-tag">Высокий приоритет</span>
+              </div>
+              @if (currentStep().microtasks.length === 0) {
+                <div class="empty-state">Очередь пуста</div>
+              } @else {
+                <div class="queue-list">
+                  @for (task of currentStep().microtasks; track $index) {
+                    <div class="queue-item micro-item">
+                      <code>{{ task }}</code>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="queue-group queue-group--macro">
+              <div class="queue-title">
+                <span>Macrotask Queue</span>
+                <span class="priority-tag">1 задача за тик</span>
+              </div>
+              @if (currentStep().macrotasks.length === 0) {
+                <div class="empty-state">Очередь пуста</div>
+              } @else {
+                <div class="queue-list">
+                  @for (task of currentStep().macrotasks; track $index) {
+                    <div class="queue-item macro-item">
+                      <code>{{ task }}</code>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Console Output -->
+        <article class="sim-panel sim-panel--console">
+          <header class="panel-header">
+            <h2>Console Output</h2>
+            <span class="panel-tag">stdout</span>
+          </header>
+          <div class="console-body">
+            @if (currentStep().console.length === 0) {
+              <div class="empty-state">Вывод пока отсутствует</div>
+            } @else {
+              <div class="console-lines">
+                @for (entry of currentStep().console; track $index) {
+                  <div class="console-line">
+                    <span class="console-prompt">&gt;</span>
+                    <code>{{ entry }}</code>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Шпаргалка и частые ловушки -->
+  <app-cheat-sheet title="Шпаргалка по Event Loop" [items]="cheatSheetItems" />
+
+  <section class="topic-section">
+    <h2>Частые ловушки (Gotchas)</h2>
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <h3>setTimeout(fn, 0) не выполняется мгновенно</h3>
+        <p>
+          Нулевая задержка означает лишь минимальный таймер (в браузерах обычно от 4 мс при
+          вложенности). Колбэк все равно попадет в <code>Macrotask Queue</code> и будет ждать
+          окончания всего синхронного кода и всех микрозадач.
+        </p>
+      </div>
+
+      <div class="comparison-card">
+        <h3>Голодание UI от бесконечных микрозадач</h3>
+        <p>
+          Event Loop очищает <code>Microtask Queue</code> полностью до следующего кадра рендеринга.
+          Если микрозадача рекурсивно планирует новую микрозадачу, вкладка браузера перестанет
+          отвечать и перерисовываться.
+        </p>
+      </div>
+    </div>
+
+    <app-info-block type="warning" title="Код до первого await выполняется синхронно">
+      <p>
+        Вызов <code>async</code>-функции не откладывает ее старт в очередь. Все инструкции до первого
+        <code>await</code> выполняются сразу в текущем <code>Call Stack</code>, и только остаток
+        функции после <code>await</code> планируется как микрозадача.
+      </p>
+    </app-info-block>
+
+    <app-info-block type="tip" title="Когда использовать queueMicrotask">
+      <p>
+        Для отложенного выполнения в текущем тике без создания лишнего объекта <code>Promise</code>
+        используйте встроенную функцию <code>queueMicrotask(callback)</code> — она напрямую помещает
+        колбэк в <code>Microtask Queue</code>.
+      </p>
+    </app-info-block>
+  </section>
+</div>

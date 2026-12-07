@@ -1,0 +1,76 @@
+<section class="flow-diagram" [attr.aria-label]="ariaLabel()">
+  @if (title()) {
+    <h3 class="flow-diagram-title">{{ title() }}</h3>
+  }
+
+  @if (nodes().length > 0) {
+    <ol
+      class="flow-diagram-track"
+      [class.flow-diagram-track--horizontal]="direction() === 'horizontal'"
+      [class.flow-diagram-track--vertical]="direction() === 'vertical'"
+    >
+      @for (node of nodes(); track node.id; let isLast = $last) {
+        <li class="flow-diagram-step">
+          @if (interactive()) {
+            <button
+              type="button"
+              class="flow-node flow-node--interactive"
+              [class]="'flow-node flow-node--interactive flow-node--' + (node.status ?? 'default')"
+              [class.flow-node--active]="activeNodeId() === node.id"
+              [attr.aria-pressed]="activeNodeId() === node.id"
+              (click)="onNodeClick(node)"
+            >
+              @if (node.badge) {
+                <span class="flow-node-badge">{{ node.badge }}</span>
+              }
+              <span class="flow-node-label">{{ node.label }}</span>
+              @if (node.subtitle) {
+                <span class="flow-node-subtitle">{{ node.subtitle }}</span>
+              }
+            </button>
+          } @else {
+            <div
+              class="flow-node"
+              [class]="'flow-node flow-node--' + (node.status ?? 'default')"
+              [class.flow-node--active]="activeNodeId() === node.id"
+            >
+              @if (node.badge) {
+                <span class="flow-node-badge">{{ node.badge }}</span>
+              }
+              <span class="flow-node-label">{{ node.label }}</span>
+              @if (node.subtitle) {
+                <span class="flow-node-subtitle">{{ node.subtitle }}</span>
+              }
+            </div>
+          }
+
+          @if (!isLast) {
+            <div class="flow-connector" aria-hidden="true">
+              @if (node.connectorLabel) {
+                <span class="flow-connector-label">{{ node.connectorLabel }}</span>
+              }
+              <span class="flow-connector-arrow">
+                <svg
+                  class="flow-connector-svg"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </span>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="flow-diagram-empty">Нет узлов для отображения</p>
+  }
+</section>

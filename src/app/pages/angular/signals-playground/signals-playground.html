@@ -1,0 +1,407 @@
+<div class="topic-container">
+  <header class="topic-header">
+    <h1>Angular Signals: граф реактивности</h1>
+    <p class="lead">
+      Интерактивная песочница показывает, как <code>signal</code>, <code>computed</code> и
+      <code>effect</code> строят направленный граф зависимостей, кэшируют результаты и
+      пересчитывают только затронутые узлы.
+    </p>
+  </header>
+
+  <section class="topic-section">
+    <div class="playground-toolbar">
+      <div class="presets-group" role="group" aria-label="Готовые сценарии">
+        <span class="toolbar-label">Сценарии:</span>
+        @for (preset of presets; track preset.id) {
+          <button
+            type="button"
+            class="preset-btn"
+            [class.active]="activePresetId() === preset.id"
+            [title]="preset.description"
+            (click)="applyPreset(preset.id)"
+          >
+            {{ preset.label }}
+          </button>
+        }
+      </div>
+
+      <button type="button" class="reset-btn" (click)="reset()">Сбросить</button>
+    </div>
+
+    <div class="sandbox-grid">
+      <div class="controls-panel">
+        <div class="panel-section-title">Источники (Writable Signals)</div>
+
+        <div class="control-item">
+          <div class="control-header">
+            <span class="control-label"><code>price</code> (цена)</span>
+            <span class="control-value">{{ price() }}</span>
+          </div>
+          <div class="stepper-row">
+            <button
+              type="button"
+              class="step-btn"
+              data-testid="price-dec-10"
+              (click)="changePrice(-10)"
+            >
+              -10
+            </button>
+            <button
+              type="button"
+              class="step-btn"
+              data-testid="price-dec"
+              (click)="changePrice(-1)"
+            >
+              -1
+            </button>
+            <button
+              type="button"
+              class="step-btn"
+              data-testid="price-inc"
+              (click)="changePrice(1)"
+            >
+              +1
+            </button>
+            <button
+              type="button"
+              class="step-btn"
+              data-testid="price-inc-10"
+              (click)="changePrice(10)"
+            >
+              +10
+            </button>
+          </div>
+          <button
+            type="button"
+            class="noop-btn"
+            data-testid="price-same"
+            (click)="writeSamePrice()"
+          >
+            Записать то же значение (Object.is)
+          </button>
+        </div>
+
+        <div class="control-item">
+          <div class="control-header">
+            <span class="control-label"><code>quantity</code> (кол-во)</span>
+            <span class="control-value">{{ quantity() }}</span>
+          </div>
+          <div class="stepper-row">
+            <button
+              type="button"
+              class="step-btn"
+              data-testid="qty-dec"
+              (click)="changeQuantity(-1)"
+            >
+              -1
+            </button>
+            <button
+              type="button"
+              class="step-btn"
+              data-testid="qty-inc"
+              (click)="changeQuantity(1)"
+            >
+              +1
+            </button>
+          </div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-header">
+            <span class="control-label"><code>discountEnabled</code> (ветвление)</span>
+            <span class="control-value">{{ discountEnabled() ? 'true (-15%)' : 'false' }}</span>
+          </div>
+          <button
+            type="button"
+            class="toggle-branch-btn"
+            [class.active]="discountEnabled()"
+            data-testid="toggle-discount"
+            (click)="toggleDiscount()"
+          >
+            {{ discountEnabled() ? 'Отключить скидку (false)' : 'Включить скидку 15% (true)' }}
+          </button>
+        </div>
+
+        <div class="panel-section-title">Счетчики графа</div>
+        <div class="metrics-panel">
+          <div class="metric-line">
+            <span>subtotal() вычислений:</span>
+            <strong data-testid="subtotal-runs">{{ subtotalRuns() }}</strong>
+          </div>
+          <div class="metric-line">
+            <span>total() вычислений:</span>
+            <strong data-testid="total-runs">{{ totalRuns() }}</strong>
+          </div>
+          <div class="metric-line">
+            <span>effect() запусков:</span>
+            <strong data-testid="effect-runs">{{ effectRuns() }}</strong>
+          </div>
+        </div>
+
+        <div class="info-summary-card">
+          <div class="card-title">Легенда состояний</div>
+          <div class="card-row">
+            <span>Узел пересчитан</span>
+            <span class="state-badge state-recomputed">recomputed</span>
+          </div>
+          <div class="card-row">
+            <span>Взято из кэша (без вызова)</span>
+            <span class="state-badge state-cached">cached</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-panel">
+        <div class="action-banner" role="status" aria-live="polite">
+          <span class="banner-tag">Последний шаг</span>
+          <span class="banner-text">{{ lastActionNote() }}</span>
+        </div>
+
+        <div class="signals-graph" aria-label="Граф зависимостей Angular Signals">
+          <div class="graph-column">
+            <div class="column-title">1. Источники (signal)</div>
+
+            <div
+              class="graph-node node-signal"
+              [class.is-recomputed]="priceState() === 'recomputed'"
+              [class.is-cached]="priceState() === 'cached'"
+              data-testid="node-price"
+            >
+              <div class="node-head">
+                <span class="node-name">price</span>
+                <span class="state-badge" [class]="'state-' + priceState()">
+                  {{ priceState() }}
+                </span>
+              </div>
+              <div class="node-value">{{ price() }}</div>
+              <div class="node-meta">signal&lt;number&gt;</div>
+            </div>
+
+            <div
+              class="graph-node node-signal"
+              [class.is-recomputed]="quantityState() === 'recomputed'"
+              [class.is-cached]="quantityState() === 'cached'"
+              data-testid="node-quantity"
+            >
+              <div class="node-head">
+                <span class="node-name">quantity</span>
+                <span class="state-badge" [class]="'state-' + quantityState()">
+                  {{ quantityState() }}
+                </span>
+              </div>
+              <div class="node-value">{{ quantity() }}</div>
+              <div class="node-meta">signal&lt;number&gt;</div>
+            </div>
+
+            <div
+              class="graph-node node-signal"
+              [class.is-recomputed]="discountState() === 'recomputed'"
+              [class.is-cached]="discountState() === 'cached'"
+              data-testid="node-discount"
+            >
+              <div class="node-head">
+                <span class="node-name">discountEnabled</span>
+                <span class="state-badge" [class]="'state-' + discountState()">
+                  {{ discountState() }}
+                </span>
+              </div>
+              <div class="node-value">{{ discountEnabled() }}</div>
+              <div class="node-meta">signal&lt;boolean&gt;</div>
+            </div>
+          </div>
+
+          <div class="graph-connector" aria-hidden="true">
+            <svg viewBox="0 0 40 120" class="connector-svg">
+              <path d="M 2 24 C 20 24, 20 60, 38 60" class="edge-line active" />
+              <path d="M 2 96 C 20 96, 20 60, 38 60" class="edge-line active" />
+            </svg>
+          </div>
+
+          <div class="graph-column">
+            <div class="column-title">2. Промежуточный computed</div>
+
+            <div
+              class="graph-node node-computed"
+              [class.is-recomputed]="subtotalState() === 'recomputed'"
+              [class.is-cached]="subtotalState() === 'cached'"
+              data-testid="node-subtotal"
+            >
+              <div class="node-head">
+                <span class="node-name">subtotal</span>
+                <span class="state-badge" [class]="'state-' + subtotalState()">
+                  {{ subtotalState() }}
+                </span>
+              </div>
+              <div class="node-value">{{ subtotal() }}</div>
+              <div class="node-formula">price() * quantity()</div>
+              <div class="node-counter">Вычислений: {{ subtotalRuns() }}</div>
+            </div>
+          </div>
+
+          <div class="graph-connector" aria-hidden="true">
+            <svg viewBox="0 0 40 120" class="connector-svg">
+              <path d="M 2 45 C 20 45, 20 60, 38 60" class="edge-line active" />
+              <path
+                d="M 2 100 C 20 100, 20 68, 38 68"
+                class="edge-line"
+                [class.active]="discountEnabled()"
+                [class.dashed]="!discountEnabled()"
+              />
+            </svg>
+          </div>
+
+          <div class="graph-column">
+            <div class="column-title">3. Итоговый computed</div>
+
+            <div
+              class="graph-node node-computed"
+              [class.is-recomputed]="totalState() === 'recomputed'"
+              [class.is-cached]="totalState() === 'cached'"
+              data-testid="node-total"
+            >
+              <div class="node-head">
+                <span class="node-name">total</span>
+                <span class="state-badge" [class]="'state-' + totalState()">
+                  {{ totalState() }}
+                </span>
+              </div>
+              <div class="node-value">{{ total() }}</div>
+              <div class="node-formula">
+                @if (discountEnabled()) {
+                  ветка: subtotal() * 0.85
+                } @else {
+                  ветка: subtotal() (без скидки)
+                }
+              </div>
+              <div class="node-counter">Вычислений: {{ totalRuns() }}</div>
+            </div>
+          </div>
+
+          <div class="graph-connector" aria-hidden="true">
+            <svg viewBox="0 0 40 120" class="connector-svg">
+              <path d="M 2 60 L 38 60" class="edge-line active" />
+            </svg>
+          </div>
+
+          <div class="graph-column">
+            <div class="column-title">4. Побочный эффект</div>
+
+            <div
+              class="graph-node node-effect"
+              [class.is-recomputed]="effectState() === 'recomputed'"
+              [class.is-cached]="effectState() === 'cached'"
+              data-testid="node-effect"
+            >
+              <div class="node-head">
+                <span class="node-name">effect()</span>
+                <span class="state-badge" [class]="'state-' + effectState()">
+                  {{ effectState() }}
+                </span>
+              </div>
+              <div class="node-value">total = {{ total() }}</div>
+              <div class="node-formula">Читает total(), discountEnabled()</div>
+              <div class="node-counter">Запусков: {{ effectRuns() }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="effect-log-panel">
+          <div class="log-header">
+            <h3>Журнал выполнения effect()</h3>
+            <button type="button" class="clear-log-btn" (click)="clearLogs()">Очистить</button>
+          </div>
+
+          @if (effectLogs().length === 0) {
+            <div class="log-empty">Журнал пуст. Измените любой сигнал слева.</div>
+          } @else {
+            <ul class="log-list" data-testid="effect-log-list">
+              @for (entry of effectLogs(); track entry.id) {
+                <li class="log-item">
+                  <span class="log-step">#{{ entry.id }}</span>
+                  <span class="log-action">{{ entry.action }}</span>
+                  <span class="log-values">
+                    subtotal={{ entry.subtotal }}
+                    <em [class.recomputed]="entry.subtotalRecomputed">
+                      ({{ entry.subtotalRecomputed ? 'recomputed' : 'cached' }})
+                    </em>
+                    -> total={{ entry.total }}
+                    <em [class.recomputed]="entry.totalRecomputed">
+                      ({{ entry.totalRecomputed ? 'recomputed' : 'cached' }})
+                    </em>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="code-wrapper">
+      <app-code-block
+        [code]="codeSnippet()"
+        language="typescript"
+        title="signals-playground.ts"
+      ></app-code-block>
+    </div>
+  </section>
+
+  <section class="topic-section">
+    <app-cheat-sheet [items]="cheatSheetItems" title="Шпаргалка по Angular Signals" />
+  </section>
+
+  <section class="topic-section theory-section">
+    <h2>Частые ошибки и подводные камни (Gotchas)</h2>
+    <p>
+      Реактивная модель Signals работает синхронно для <code>computed</code> и асинхронно для
+      <code>effect</code>. Ниже собраны ключевые правила, которые избавляют от скрытых багов.
+    </p>
+
+    <div class="comparison-grid">
+      <div class="surface-card">
+        <h3>1. Динамические зависимости и ветвления</h3>
+        <p>
+          Граф зависимостей собирается во время выполнения функции. Если ветка <code>if</code> не
+          выполнилась, сигналы внутри нее не отслеживаются. Переключение
+          <code>discountEnabled</code> не затрагивает <code>subtotal</code>, поэтому
+          <code>subtotal</code> остается <code>cached</code>.
+        </p>
+      </div>
+
+      <div class="surface-card">
+        <h3>2. Ленивость computed() и кэширование</h3>
+        <p>
+          Функция внутри <code>computed()</code> не вызывается при записи в источник, пока значение
+          кто-то реально не прочитает (шаблон или <code>effect</code>). Повторные чтения возвращают
+          кэш без пересчета.
+        </p>
+      </div>
+
+      <div class="surface-card">
+        <h3>3. Проверка равенства Object.is</h3>
+        <p>
+          Запись примитива с тем же значением (<code>price.set(price())</code>) не помечает
+          зависимые узлы как грязные. Для объектов и массивов всегда возвращайте новую ссылку через
+          <code>update()</code>, а не мутируйте на месте.
+        </p>
+      </div>
+
+      <div class="surface-card">
+        <h3>4. Лишние подписки в effect()</h3>
+        <p>
+          Каждый сигнал, прочитанный внутри <code>effect()</code>, становится его триггером. Если
+          значение нужно только для логирования или сравнения без повторного запуска эффекта,
+          оборачивайте чтение в <code>untracked(() => ...)</code>.
+        </p>
+      </div>
+    </div>
+
+    <app-info-block type="warning" title="Запрещено менять сигналы внутри computed()">
+      <p>
+        <code>computed()</code> должен оставаться чистой функцией без побочных эффектов. Попытка
+        вызвать <code>.set()</code> или <code>.update()</code> внутри <code>computed</code>
+        приведет к ошибке времени выполнения в Angular.
+      </p>
+    </app-info-block>
+  </section>
+</div>

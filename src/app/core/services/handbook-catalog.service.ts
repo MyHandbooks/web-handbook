@@ -75,18 +75,39 @@ export class HandbookCatalogService {
       }));
     }
 
-    return this.articlesService.getSectionsForTrack(track).map((sec, idx) => ({
-      key: sec.key,
-      slug: sec.slug,
-      track,
-      title: `Раздел ${idx + 1}: ${sec.title}`,
-      items: sec.items.map((item) => ({
+    return this.articlesService.getSectionsForTrack(track).map((sec, idx) => {
+      const items: CatalogTopic[] = sec.items.map((item) => ({
         id: String(item.id),
         title: item.name,
         route: item.route,
         subgroup: sec.subcategories.length > 1 ? item.subcategory : undefined,
-      })),
-    }));
+      }));
+
+      if (track === 'js' && sec.slug === 'асинхронность-и-event-loop') {
+        items.push({
+          id: 'Live',
+          title: 'Интерактивный симулятор Event Loop',
+          route: 'js/event-loop',
+        });
+      }
+
+      if (track === 'angular' && sec.slug === 'реактивность-и-состояние') {
+        items.unshift({
+          id: 'Live',
+          title: 'Интерактивный граф Signals (signal, computed, effect)',
+          route: 'angular/signals-playground',
+          subgroup: 'Сигналы',
+        });
+      }
+
+      return {
+        key: sec.key,
+        slug: sec.slug,
+        track,
+        title: `Раздел ${idx + 1}: ${sec.title}`,
+        items,
+      };
+    });
   }
 
   getSectionBySlug(
@@ -132,6 +153,14 @@ export class HandbookCatalogService {
 
     if (path.startsWith('css/')) {
       return 'css';
+    }
+
+    if (path === 'js/event-loop') {
+      return 'js';
+    }
+
+    if (path === 'angular/signals-playground') {
+      return 'angular';
     }
 
     if (path.startsWith('article/')) {
@@ -223,6 +252,26 @@ export class HandbookCatalogService {
       return null;
     }
 
+    if (path === 'js/event-loop') {
+      return {
+        track: 'JS',
+        trackRoute: '/js',
+        section: 'Асинхронность и Event Loop',
+        sectionRoute: '/js/section/асинхронность-и-event-loop',
+        title: 'Интерактивный симулятор Event Loop',
+      };
+    }
+
+    if (path === 'angular/signals-playground') {
+      return {
+        track: 'Angular',
+        trackRoute: '/angular',
+        section: 'Реактивность и состояние',
+        sectionRoute: '/angular/section/реактивность-и-состояние',
+        title: 'Интерактивный граф Signals',
+      };
+    }
+
     if (path.startsWith('css/')) {
       for (const sec of this.getSectionsForTrack('css')) {
         const found = sec.items.find((item) => item.route === path);
@@ -270,6 +319,24 @@ export class HandbookCatalogService {
         title: `${article.id}. ${article.name}`,
         subtitle: article.subcategory,
         route: article.route,
+      });
+    }
+
+    if ('event loop симулятор стек микрозадачи'.includes(q) || 'event loop'.includes(q)) {
+      hits.unshift({
+        trackLabel: 'JS',
+        title: 'Интерактивный симулятор Event Loop',
+        subtitle: 'Асинхронность и Event Loop',
+        route: 'js/event-loop',
+      });
+    }
+
+    if ('signals computed effect симулятор граф сигналы'.includes(q) || 'signals'.includes(q)) {
+      hits.unshift({
+        trackLabel: 'Angular',
+        title: 'Интерактивный граф Signals (signal, computed, effect)',
+        subtitle: 'Реактивность и состояние',
+        route: 'angular/signals-playground',
       });
     }
 
